@@ -1,0 +1,21 @@
+PASS pass
+USER adri
+NICK adri
+JOIN #hey
+
+
+PASS pass
+USER bob
+NICK bob
+JOIN #hey
+
+
+PRIVMSG #hey :kikou
+PRIVMSG #hey :hihi lol
+PRIVMSG #hey :bonjour monsieur
+PRIVMSG #hey :re kikou
+PRIVMSG #hey :MOIns
+PRIVMSG #hey :POnfvjh
+PRIVMSG #hey :jkcbnfvkjbdf dfjkb nfsdkvkv jnv kjndfkxjvbn dfkjxbnvkjfdnbvvkdsfv ndf dkfjv ndkvn kfjxbnvdk jkcbnfvkjbdf
+
+
