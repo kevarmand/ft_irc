@@ -8,15 +8,16 @@
 #include <sys/select.h>
 #include <vector>
 
+#include "Bot.hpp"
+
 class Server
 {
 	public:
 		Server(int port, const std::string & password);
 		~Server();
 
-		void 			removeClient(Client &client);
-
-		void run();
+		void			removeClient(Client &client);
+		void			run();
 
 		//utilitaires CHANNEL
 		Client			*findClientById(int64_t id);
@@ -35,22 +36,26 @@ class Server
 		std::vector<Channel>	_channels;
 		int64_t 				_nextClientId;
 
+		friend class Bot;
+		Bot						_bot;
+
 		//methode private :
-		void	setSelect(fd_set & readFds, fd_set & writeFds);
-		void	setNewClient(fd_set & readFds);
-		int 	setNonBlocking(int fd);
-		int		setSocket();
-		void	setServer();
-	
-		void	addClient(int socket);
+		void		setSelect(fd_set & readFds, fd_set & writeFds);
+		void		setNewClient(fd_set & readFds);
+		int 		setNonBlocking(int fd);
+		int			setSocket();
+		void		setServer();
+		void		initBot();
+
+		void		addClient(int socket);
 
 		Channel&	createChannel(const std::string &name);
 		void		removeChannel(Channel *chan);
 
-		void	recvReadyClients(fd_set & readFds);
-		bool	processClientLines(Client &client);
-		void 	processClientsCommands();
-		void	sendReadyClients(fd_set &writeFds);
+		void		recvReadyClients(fd_set & readFds);
+		bool		processClientLines(Client &client);
+		void		processClientsCommands();
+		void		sendReadyClients(fd_set &writeFds);
 
 
 		//dispatcher
@@ -73,14 +78,14 @@ class Server
 
 
 		//utilitaires CHANNEL
-		Channel       *findChannelByName(const std::string &name);
-		Channel const *findChannelByName(const std::string &name) const;
+		Channel			*findChannelByName(const std::string &name);
+		Channel const	*findChannelByName(const std::string &name) const;
 
 	
 		//chercher les membres d'un channel
-		void		BroadcastToChannelMembers(const Channel& chan, const std::string& msg);
-		void		BroadcastToChannelMembers(const Channel& chan, const std::string& msg, int64_t exceptId);
-
+		void			BroadcastToChannelMembers(const Channel& chan, const std::string& msg);
+		void			BroadcastToChannelMembers(const Channel& chan, const std::string& msg, int64_t exceptId);
+	
 
 
 		//utilitaires CLIENT
@@ -90,16 +95,16 @@ class Server
 
 
 		//utilitaires NICK
-		bool		  nickAlreadyInUse(const std::string &nickname, const Client *except = NULL) const;
+		bool			nickAlreadyInUse(const std::string &nickname, const Client *except = NULL) const;
 
 		//Broadcast utils
-		void	broadcastJoin(Channel &chan, Client &client);
-		void	broadcastPart(Channel &chan, Client &client, const std::string &reason);
-		void	broadcastKick(Channel &chan, Client &client, const std::string &targetNick, const std::string &reason);
-		void	broadcastMode(Channel &chan, Client &client, const std::string &mode, const std::string &arg);
-		void	broadcastTopic(Channel &chan, Client &client, const std::string &topic);
-		void	sendPrivmsgChannel(Channel &chan, Client &from, const std::string &msg);
-		void	broadcastQuitShared(Client &client, const std::string &reason);
+		void			broadcastJoin(Channel &chan, Client &client);
+		void			broadcastPart(Channel &chan, Client &client, const std::string &reason);
+		void			broadcastKick(Channel &chan, Client &client, const std::string &targetNick, const std::string &reason);
+		void			broadcastMode(Channel &chan, Client &client, const std::string &mode, const std::string &arg);
+		void			broadcastTopic(Channel &chan, Client &client, const std::string &topic);
+		void			sendPrivmsgChannel(Channel &chan, Client &from, const std::string &msg);
+		void			broadcastQuitShared(Client &client, const std::string &reason);
 };
 
 

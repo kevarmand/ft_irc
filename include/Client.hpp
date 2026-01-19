@@ -14,6 +14,7 @@ class Client
 			STATE_REGISTERED
 		};
 		Client(int socket, int64_t clientId);
+		Client(int socket, int64_t clientId, bool isBot);
 		Client(Client const & ref);
 		Client & operator=(Client const & ref);
 		~Client();
@@ -52,8 +53,13 @@ class Client
 
 		// ===== IN buffer =====
 		void					appendIn(const char* data, size_t n);
+		void					queueInLine(const std::string& msg);
 		bool					hasLine() const;
 		std::string				popLine();
+		std::string				getBufferIn() const;
+
+		//Bot
+		bool					isBot() const;
 
 	private:
 		Client();
@@ -71,6 +77,9 @@ class Client
 
 		std::string				_inBuffer;
 		std::string				_outBuffer;
+
+		//Bot
+		bool					_isBot;
 };
 
 #endif

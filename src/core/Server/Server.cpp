@@ -12,6 +12,21 @@ Server::Server(int port, const std::string &password) :
 
 	// 2) Bind + listen
 	setServer();
+
+	// 3 )  Init bot
+	initBot();
+}
+#include <iostream>
+void Server::initBot() {
+	_clients.push_back(Client(-1, _nextClientId++, true));
+	Client& botClient = _clients.back();
+
+	botClient.setNickname("HarryBotter");
+	botClient.setUsername("TheBotWhoLived");
+	botClient.setAuthenticated();
+	botClient.setRegistered();
+	
+	_bot.bind(*this, botClient.getClientId());
 }
 
 Server::~Server() {
@@ -27,6 +42,7 @@ void Server::run() {
 		setSelect(readFds, writeFds);
 		setNewClient(readFds);
 		recvReadyClients(readFds);
+		_bot.tick();
 		processClientsCommands();
 		sendReadyClients(writeFds);
 	}
@@ -38,6 +54,7 @@ void Server::addClient(int socket) {
 
 void Server::removeClient(Client &client)
 {
+	//TODO if(client.isBot()) handle bot removal differently
 	const int		fd = client.getSocket();
 	const int64_t	id = client.getClientId();
 

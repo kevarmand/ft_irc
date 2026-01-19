@@ -18,8 +18,23 @@ Client::Client(int socket, int64_t clientId)
 	  _registered(false),
 	  _capNegotiationDone(true),
 	  _inBuffer(""),
-	  _outBuffer("") {
+	  _outBuffer(""),
+	  _isBot(false) {
 }
+
+Client::Client(int socket, int64_t clientId, bool isBot)
+	: _clientId(clientId),
+	  _socket(socket),
+	  _username(""),
+	  _nickname(""),
+	  _authenticated(true),
+	  _registered(true),
+	  _capNegotiationDone(true),
+	  _inBuffer(""),
+	  _outBuffer(""),
+	  _isBot(isBot) {
+}
+
 
 Client::Client(Client const & ref)
 	: _clientId(ref._clientId),
@@ -30,7 +45,8 @@ Client::Client(Client const & ref)
 	  _registered(ref._registered),
 	  _capNegotiationDone(ref._capNegotiationDone),
 	  _inBuffer(ref._inBuffer),
-	  _outBuffer(ref._outBuffer) {
+	  _outBuffer(ref._outBuffer),
+	  _isBot(ref._isBot) {
 }
 
 Client & Client::operator=(Client const & ref) {
@@ -202,6 +218,10 @@ bool Client::hasLine() const {
 	return this->_inBuffer.find('\n') != std::string::npos;
 }
 
+void Client::queueInLine(const std::string& msg) {
+	this->_inBuffer += (msg + "\r\n");
+}
+
 std::string Client::popLine() {
 	size_t pos = this->_inBuffer.find('\n');
 	if (pos == std::string::npos) {
@@ -215,4 +235,18 @@ std::string Client::popLine() {
 		line.erase(line.size() - 1);
 	}
 	return line;
+}
+
+std::string Client::getBufferIn() const {
+	return this->_inBuffer;
+}
+
+/*
+** =========================
+**  Bot
+** =========================
+*/
+
+bool Client::isBot() const {
+	return this->_isBot;
 }

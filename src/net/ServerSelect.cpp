@@ -20,6 +20,8 @@ void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
 	int fdMax = _listenSocket; // on doit avoir le fd max pour select()
 
 	for (size_t i = 0; i < _clients.size(); ++i) {
+		if (_clients[i].isBot())
+			continue;
 		const int fd = _clients[i].getSocket();
 		FD_SET(fd, &readFds);
 

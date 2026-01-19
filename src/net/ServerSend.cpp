@@ -6,64 +6,66 @@
 
 #include <iostream>
 
-static std::string	hexDump(const std::string& data, size_t maxBytes)
-{
-	std::ostringstream	oss;
-	size_t				n;
-	size_t				i;
+// static std::string	hexDump(const std::string& data, size_t maxBytes)
+// {
+// 	std::ostringstream	oss;
+// 	size_t				n;
+// 	size_t				i;
 
-	n = data.size();
-	if (n > maxBytes)
-		n = maxBytes;
+// 	n = data.size();
+// 	if (n > maxBytes)
+// 		n = maxBytes;
 
-	oss << std::hex << std::setfill('0');
+// 	oss << std::hex << std::setfill('0');
 
-	i = 0;
-	while (i < n)
-	{
-		size_t	j;
-		size_t	line;
+// 	i = 0;
+// 	while (i < n)
+// 	{
+// 		size_t	j;
+// 		size_t	line;
 
-		line = n - i;
-		if (line > 16)
-			line = 16;
+// 		line = n - i;
+// 		if (line > 16)
+// 			line = 16;
 
-		oss << std::setw(4) << i << "  ";
+// 		oss << std::setw(4) << i << "  ";
 
-		j = 0;
-		while (j < 16)
-		{
-			if (j < line)
-				oss << std::setw(2) << (unsigned int)(unsigned char)data[i + j] << " ";
-			else
-				oss << "   ";
-			if (j == 7)
-				oss << " ";
-			++j;
-		}
+// 		j = 0;
+// 		while (j < 16)
+// 		{
+// 			if (j < line)
+// 				oss << std::setw(2) << (unsigned int)(unsigned char)data[i + j] << " ";
+// 			else
+// 				oss << "   ";
+// 			if (j == 7)
+// 				oss << " ";
+// 			++j;
+// 		}
 
-		oss << " |";
-		j = 0;
-		while (j < line)
-		{
-			unsigned char	c;
+// 		oss << " |";
+// 		j = 0;
+// 		while (j < line)
+// 		{
+// 			unsigned char	c;
 
-			c = (unsigned char)data[i + j];
-			if (std::isprint(c))
-				oss << (char)c;
-			else
-				oss << ".";
-			++j;
-		}
-		oss << "|\n";
-		i += line;
-	}
-	return oss.str();
-}
+// 			c = (unsigned char)data[i + j];
+// 			if (std::isprint(c))
+// 				oss << (char)c;
+// 			else
+// 				oss << ".";
+// 			++j;
+// 		}
+// 		oss << "|\n";
+// 		i += line;
+// 	}
+// 	return oss.str();
+// }
 
 void Server::sendReadyClients(fd_set &writeFds) {
 	for (size_t i = 0; i < _clients.size(); ++i) {
 		Client &client = _clients[i];
+		if (client.isBot())
+			continue;
 		const int fd = client.getSocket();
 
 		if (!client.hasPendingOutput())
@@ -74,9 +76,9 @@ void Server::sendReadyClients(fd_set &writeFds) {
 		const std::string chunk = client.peekOut(512); // ou 1024, comme tu veux
 		if (chunk.empty())
 			continue;
-		std::cout << "\nOUT HEXDUMP:\n"
-		  << hexDump(chunk, 128)
-		  << std::endl;
+		// std::cout << "\nOUT HEXDUMP:\n"
+		//   << hexDump(chunk, 128)
+		//   << std::endl;
 		const ssize_t sent = ::send(fd, chunk.c_str(), chunk.size(), 0);
 		if (sent > 0) {
 			client.consumeOut((size_t)sent);

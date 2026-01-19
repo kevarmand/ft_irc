@@ -9,7 +9,14 @@
 
 bool deliverLine(Client &user, const std::string &msg) {
 	log::out(user, msg);
-	user.queueOutLine(msg); // ajoute msg + "\r\n"
+
+	if (user.isBot()) //si le message a pour destination le bot on le met directment dans son buffer in
+	{
+		user.queueInLine(msg);
+		std::cout << "[Bot] buferIN " << user.getBufferIn() << std::endl;
+	}
+	else
+		user.queueOutLine(msg); // ajoute msg + "\r\n"
 	return true;
 	// TODO gérer les la taille max de buffer
 }
@@ -35,6 +42,10 @@ void Server::processClientsCommands() {
 	size_t i = 0;
 	while (i < _clients.size()) {
 		Client &client = _clients[i];
+		if (client.isBot()) {
+			++i;
+			continue;
+		}
 		if (!this->processClientLines(client)) {
 			this->removeClient(client);
 			// Ne pas i++ : removeClient a modifié _clients (swap/pop ou erase)
