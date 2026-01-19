@@ -19,7 +19,8 @@ Client::Client(int socket, int64_t clientId)
 	  _capNegotiationDone(true),
 	  _inBuffer(""),
 	  _outBuffer(""),
-	  _isBot(false) {
+	  _isBot(false),
+	  _toDelete(false) {
 }
 
 Client::Client(int socket, int64_t clientId, bool isBot)
@@ -32,7 +33,8 @@ Client::Client(int socket, int64_t clientId, bool isBot)
 	  _capNegotiationDone(true),
 	  _inBuffer(""),
 	  _outBuffer(""),
-	  _isBot(isBot) {
+	  _isBot(isBot),
+	  _toDelete(false) {
 }
 
 
@@ -46,7 +48,8 @@ Client::Client(Client const & ref)
 	  _capNegotiationDone(ref._capNegotiationDone),
 	  _inBuffer(ref._inBuffer),
 	  _outBuffer(ref._outBuffer),
-	  _isBot(ref._isBot) {
+	  _isBot(ref._isBot),
+	  _toDelete(ref._toDelete) {
 }
 
 Client & Client::operator=(Client const & ref) {
@@ -60,6 +63,8 @@ Client & Client::operator=(Client const & ref) {
 		this->_capNegotiationDone = ref._capNegotiationDone;
 		this->_inBuffer = ref._inBuffer;
 		this->_outBuffer = ref._outBuffer;
+		this->_isBot = ref._isBot;
+		this->_toDelete = ref._toDelete;
 	}
 	return *this;
 }
@@ -249,4 +254,18 @@ std::string Client::getBufferIn() const {
 
 bool Client::isBot() const {
 	return this->_isBot;
+}
+
+/*
+** =========================
+**  To delete flag
+** =========================
+*/
+
+bool Client::idToDelete() const {
+	return this->_toDelete;
+}
+
+void Client::markToDelete() {
+	this->_toDelete = true;
 }

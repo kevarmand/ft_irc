@@ -45,6 +45,7 @@ void Server::run() {
 		_bot.tick();
 		processClientsCommands();
 		sendReadyClients(writeFds);
+		removeOldClients();
 	}
 }
 
@@ -52,8 +53,7 @@ void Server::addClient(int socket) {
 	_clients.push_back(Client(socket, _nextClientId++));
 }
 
-void Server::removeClient(Client &client)
-{
+void Server::removeClient(Client &client) {
 	//TODO if(client.isBot()) handle bot removal differently
 	const int		fd = client.getSocket();
 	const int64_t	id = client.getClientId();
@@ -65,7 +65,7 @@ void Server::removeClient(Client &client)
 		chan.removeGuestId(id);
 		chan.removeMemberId(id);
 
-		if (chan.isEmpty())
+		if (chan.isRemovable())
 			it = _channels.erase(it);
 		else
 			++it;

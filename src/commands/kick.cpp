@@ -55,7 +55,7 @@ e_cmd_status	Server::handleKick(Client &client, const std::vector<std::string> &
 	broadcastKick(*chan, client, args[2], reason);
 
 	chan->removeMember(*target);
-	if (chan->isEmpty())
+	if (chan->isRemovable())
 		this->removeChannel(chan);
 
 	return CMD_OK;

@@ -41,7 +41,7 @@ e_cmd_status	Server::handlePart(Client &client, const std::vector<std::string> &
 	const std::string reason = partReasonOrEmpty(args);
 	broadcastPart(*chan, client, reason);
 	chan->removeMember(client);
-	if (chan->isEmpty())
+	if (chan->isRemovable())
 		removeChannel(chan);
 
 	return CMD_OK;

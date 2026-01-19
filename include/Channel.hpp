@@ -40,7 +40,7 @@ class Channel
 		bool						isOperatorId(int64_t clientId) const;
 		bool						isGuestId(int64_t clientId) const;
 
-		bool						isEmpty() const;
+		bool						isRemovable() const;
 
 		// ===== Convenience wrappers (Client -> ID) =====
 		bool						addMember(const Client& user);

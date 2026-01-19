@@ -119,8 +119,8 @@ const std::vector<int64_t>& Channel::getGuestIds() const {
 	return this->_guests;
 }
 
-bool Channel::isEmpty() const {
-	return this->_members.empty();
+bool Channel::isRemovable() const {
+	return (this->_members.empty() || this->_members.size() == 1 && this->_members[0] == 0);
 }
 
 /*

@@ -8,6 +8,8 @@
 
 int check_args(int argc, char **argv, std::string& password, int *port);
 
+volatile sig_atomic_t	g_running = 1;
+
 int main(int argc, char **argv) {
 	int port ;
 	std::string serverPassword;
