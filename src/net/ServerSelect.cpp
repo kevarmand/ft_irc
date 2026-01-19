@@ -1,0 +1,43 @@
+#include "Server.hpp"
+
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <cerrno>
+#include <stdexcept>
+#include <signal.h>
+#include <unistd.h>
+#include <vector>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+
+// un serveur réseau gère plusieurs connexions en même temps grâce à select() (ou poll(), kqueue() ou epoll()). select() suffit pour un petit server local
+
+void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
+	FD_ZERO(&readFds); // on vide l'ensemble pour le reremplir à chaque boucle : select modifie le set. Donc on doit le reinitialiser à chaque fois
+	FD_ZERO(&writeFds);
+	FD_SET(_listenSocket, &readFds); // on ajoute le socket server : quand select() indique que listenSocket est prêt en lecture c'est qu'un nouveau client essaie de se co sur ce socket server.
+	int fdMax = _listenSocket; // on doit avoir le fd max pour select()
+
+	for (size_t i = 0; i < _clients.size(); ++i) {
+		const int fd = _clients[i].getSocket();
+		FD_SET(fd, &readFds);
+
+		// write set: seulement si tu as du output en attente
+		if (_clients[i].hasPendingOutput())
+			FD_SET(fd, &writeFds);
+		if (fd > fdMax)
+			fdMax = fd;
+	}
+
+	int err = ::select(fdMax + 1, &readFds, &writeFds, NULL, NULL); // bloque jusqu'à ce qu'un socket soit prêt. int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *timeout); check les ensembles de sockets à surveiller pour lecture, écriture, erreurs/événements exceptionnels, avec timeout comme durée max d'attente (infinie si NULL). nfds plus grand fd à surveiller +1. Retourne nombre de fds prêts
+	if (err >= 0)
+		return;
+	// if (errno == EINTR)
+	// {
+	// 	// if (g_stop)
+	// 	// 	throw std::runtime_error("Server stopping (SIGINT)");
+	// 	return; // interrupted by signal, pas une erreur fatale
+	// }
+	throw std::runtime_error("select() failed");
+}
