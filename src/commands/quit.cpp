@@ -15,6 +15,6 @@ static std::string quitReasonOrDefault(const std::vector<std::string>& args) {
 
 e_cmd_status	Server::handleQuit(Client &client, const std::vector<std::string> &args) {
 	const std::string reason = quitReasonOrDefault(args);
-	broadcastQuitShared(client, reason);
+	dropClient(client, reason);
 	return CMD_DROP_CLIENT;
 }

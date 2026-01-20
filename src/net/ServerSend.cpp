@@ -3,7 +3,7 @@
 #include <sstream>
 #include <iomanip>
 #include <cctype>
-
+#include <cerrno>
 #include <iostream>
 
 // static std::string	hexDump(const std::string& data, size_t maxBytes)
@@ -66,30 +66,28 @@ void Server::sendReadyClients(fd_set &writeFds) {
 		Client &client = _clients[i];
 		if (client.isBot())
 			continue;
+		if (client.isToDelete())
+			continue;
 		const int fd = client.getSocket();
 
 		if (!client.hasPendingOutput())
 			continue;
 		if (!FD_ISSET(fd, &writeFds))
 			continue;
-
 		const std::string chunk = client.peekOut(512); // ou 1024, comme tu veux
 		if (chunk.empty())
 			continue;
-		// std::cout << "\nOUT HEXDUMP:\n"
-		//   << hexDump(chunk, 128)
-		//   << std::endl;
 		const ssize_t sent = ::send(fd, chunk.c_str(), chunk.size(), 0);
 		if (sent > 0) {
 			client.consumeOut((size_t)sent);
 		}
-		else if (sent == 0)
-			continue;
+		else if (sent == 0) {
+			return;
+		}
 		else {
-			// if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
-			// 	continue;//TODO : gérer cesEITR avec les global
-			removeClient(client);
-			--i;
+			if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
+				return;
+			dropClient(client, "Send error");
 		}
 	}
 }

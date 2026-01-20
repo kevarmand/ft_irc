@@ -1,4 +1,4 @@
-/*
+
 void processClientsCommands(fd_set & readFds, std::vector<Client> & clients, 
 	std::vector<Channel> & channels, std::string const & serverPassword)
 {

@@ -61,7 +61,7 @@ class Client
 		//Bot
 		bool					isBot() const;
 
-		bool					idToDelete() const;
+		bool					isToDelete() const;
 		void					markToDelete();
 
 	private:

@@ -120,7 +120,7 @@ const std::vector<int64_t>& Channel::getGuestIds() const {
 }
 
 bool Channel::isRemovable() const {
-	return (this->_members.empty() || this->_members.size() == 1 && this->_members[0] == 0);
+	return (this->_members.empty() || (this->_members.size() == 1 && this->_members[0] == 0));
 }
 
 /*

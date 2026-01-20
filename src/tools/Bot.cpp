@@ -176,7 +176,7 @@ void Bot::handlePrivmsg(const std::string& fromNick, const std::string& target, 
 		return;
 	from = _server->findClientByNickname(fromNick);
 	//check si target est bien un channel 
-	if (isChannelName(target))
+	if (!isChannelName(target))
 		return;
 	if (!from)
 		return;

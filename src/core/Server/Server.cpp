@@ -1,6 +1,8 @@
 #include "Server.hpp"
 #include <unistd.h>
 
+bool	stopRequested();
+
 Server::Server(int port, const std::string &password) :
 	_port(port), 
 	_password(password),
@@ -30,23 +32,50 @@ void Server::initBot() {
 }
 
 Server::~Server() {
-	if (_listenSocket >= 0)
-		close(_listenSocket);
+	size_t i;
+
+	if (_listenSocket >= 0) {
+		::close(_listenSocket);
+		_listenSocket = -1;
+	}
+
+	i = 0;
+	while (i < _clients.size()) {
+		Client &client = _clients[i];
+		if (client.isBot()) {
+			++i;
+			continue;
+		}
+		const int fd = client.getSocket();
+		if (fd >= 0)
+			::close(fd);
+		++i;
+	}
+	_clients.clear();
+	_channels.clear();
 }
 
 void Server::run() {
 	fd_set readFds;
 	fd_set writeFds;
 
-	while (true) {
+	while (!stopRequested()) {
 		setSelect(readFds, writeFds);
-		setNewClient(readFds);
-		recvReadyClients(readFds);
-		_bot.tick();
-		processClientsCommands();
-		sendReadyClients(writeFds);
-		removeOldClients();
+		if (!stopRequested())
+			setNewClient(readFds);
+		if (!stopRequested())
+			recvReadyClients(readFds);
+		if (!stopRequested())
+			_bot.tick();
+		if (!stopRequested())
+			processClientsCommands();
+		if (!stopRequested())
+			sendReadyClients(writeFds);
+		if (!stopRequested())
+			purgeDeletedClients();
 	}
+	// Message send a tout le monde 
+
 }
 
 void Server::addClient(int socket) {

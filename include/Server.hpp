@@ -17,6 +17,9 @@ class Server
 		~Server();
 
 		void			removeClient(Client &client);
+		void			dropClient(Client &client, const std::string &reason);
+		void			purgeDeletedClients();
+		
 		void			run();
 
 		//utilitaires CHANNEL

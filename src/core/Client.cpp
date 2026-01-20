@@ -262,7 +262,7 @@ bool Client::isBot() const {
 ** =========================
 */
 
-bool Client::idToDelete() const {
+bool Client::isToDelete() const {
 	return this->_toDelete;
 }
 

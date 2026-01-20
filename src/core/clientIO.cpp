@@ -11,10 +11,9 @@ bool deliverLine(Client &user, const std::string &msg) {
 	log::out(user, msg);
 
 	if (user.isBot()) //si le message a pour destination le bot on le met directment dans son buffer in
-	{
 		user.queueInLine(msg);
-		std::cout << "[Bot] buferIN " << user.getBufferIn() << std::endl;
-	}
+	else if (user.isToDelete())
+		return true;
 	else
 		user.queueOutLine(msg); // ajoute msg + "\r\n"
 	return true;
@@ -46,11 +45,11 @@ void Server::processClientsCommands() {
 			++i;
 			continue;
 		}
-		if (!this->processClientLines(client)) {
-			this->removeClient(client);
-			// Ne pas i++ : removeClient a modifié _clients (swap/pop ou erase)
+		if (client.isToDelete()) {
+			++i;
 			continue;
 		}
+		this->processClientLines(client);
 		++i;
 	}
 }

@@ -1,4 +1,6 @@
 #include "Server.hpp"
+#include <unistd.h>
+
 
 /*
 ** =========================
@@ -7,14 +9,12 @@
 */
 
 //cree un chan, detruiteur le chan
-Channel&	Server::createChannel(const std::string &name)
-{
+Channel&	Server::createChannel(const std::string &name) {
 	_channels.push_back(Channel(name));
 	return _channels.back();
 }
 
-void	Server::removeChannel(Channel *chan)
-{
+void	Server::removeChannel(Channel *chan) {
 	std::vector<Channel>::iterator it = _channels.begin();
 
 	while (it != _channels.end()) {
@@ -25,6 +25,30 @@ void	Server::removeChannel(Channel *chan)
 		++it;
 	}
 }
+
+void Server::dropClient(Client &client, const std::string &reason) {
+	if (client.isBot())
+		return;
+	if (client.isToDelete())
+		return;
+	broadcastQuitShared(client, reason);
+	client.markToDelete();
+}
+
+void Server::purgeDeletedClients() {
+	size_t i = 0;
+	while (i < _clients.size()) {
+		Client &client = _clients[i];
+
+		if (client.isBot() || !client.isToDelete()) {
+			++i;
+			continue;
+		}
+		removeClient(client);
+	}
+}
+
+
 
 Client* Server::findClientById(int64_t id) {
 	size_t i = 0;
