@@ -1,0 +1,6 @@
+DESC:
+PASS <wrong password> <more arg>
+
+EXPECT:
+- 464 (ERR_PASSWDMISMATCH) (ou message équivalent)
+- notre implémentation drop le client

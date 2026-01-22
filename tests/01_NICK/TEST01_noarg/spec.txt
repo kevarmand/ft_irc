@@ -1,0 +1,7 @@
+DESC:
+NICK sans argument.
+
+EXPECT:
+- 431 (ERR_NONICKNAMEGIVEN)
+- mention de "NICK"
+- connexion maintenue

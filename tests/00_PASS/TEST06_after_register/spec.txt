@@ -1,0 +1,10 @@
+DESC:
+PASS envoyé après que le client soit enregistré (registered).
+
+EXPECT:
+- 462 (ERR_ALREADYREGISTRED)
+- mention de "PASS"
+- connexion maintenue
+
+NOTE:
+- précondition interne du test: client register via PASS+NICK+USER avant le 2e PASS

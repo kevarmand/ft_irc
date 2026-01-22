@@ -1,0 +1,7 @@
+DESC:
+Changement de NICK après enregistrement.
+
+EXPECT:
+- aucune erreur (pas de 43x)
+- le serveur émet un message NICK
+- connexion maintenue

@@ -21,8 +21,7 @@ e_cmd_status	Server::handleInvite(Client &client,
 						const std::vector<std::string> &args)
 {
 	// 461
-	if (args.size() < 3)
-	{
+	if (args.size() < 3) {
 		irc::errNeedMoreParams(client, "INVITE");
 		return CMD_OK;
 	}
@@ -32,46 +31,39 @@ e_cmd_status	Server::handleInvite(Client &client,
 
 	// 401 (no such nick)
 	Client *target = findClientByNickname(targetNick);
-	if (!target)
-	{
+	if (!target) {
 		irc::errNoSuchNick(client, targetNick);
 		return CMD_OK;
 	}
 
 	// 403 vrai question TODO CHEKCK ICI
 	Channel *chan = findChannelByName(chanName);
-	if (!chan)
-	{
+	if (!chan) {
 		irc::errNoSuchChannel(client, chanName);
 		return CMD_OK;
 	}
 
 	// 442 : inviter depuis un chan où tu n'es pas membre -> interdit (ton code)
-	if (!chan->isMember(client))
-	{
+	if (!chan->isMember(client)) {
 		irc::errNotOnChannel(client, chan->getName());
 		return CMD_OK;
 	}
 
 	// 482 : si +i, seul un op peut inviter (comme ton code)
-	if (chan->getInviteOnly() && !chan->isOperator(client))
-	{
+	if (chan->getInviteOnly() && !chan->isOperator(client)) {
 		irc::errChanOpPrivsNeeded(client, chan->getName());
 		return CMD_OK;
 	}
 
 	// 443 : cible déjà dans le chan
-	if (chan->isMember(*target))
-	{
+	if (chan->isMember(*target)) {
 		irc::errUserOnChannel(client, targetNick, chan->getName());
 		return CMD_OK;
 	}
 
 	// OK : add guest + envoyer INVITE + RPL 341
 	chan->addGuest(*target);
-
 	irc::msgInviteUser(client, *target, chanName);
-
 	irc::rplInviting(client, targetNick, chanName);
 	return CMD_OK;
 }

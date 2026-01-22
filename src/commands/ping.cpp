@@ -13,7 +13,7 @@ e_cmd_status	Server::handlePing(Client &client, const std::vector<std::string> &
 		irc::errNoOrigin(client);
 		return CMD_OK;
 	}
-	if (args.size() >= 3 && args[2] != irc::serverName())
+	if (args.size() >= 3 || args[2] != irc::serverName())
 	{
 		irc::errNoSuchServer(client, args[2]);
 		return CMD_OK;

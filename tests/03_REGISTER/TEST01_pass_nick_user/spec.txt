@@ -1,0 +1,7 @@
+DESC:
+Ordre PASS -> NICK -> USER.
+
+EXPECT:
+- enregistrement réussi (001)
+- aucune erreur de type 46x liée à l'ordre
+- connexion maintenue

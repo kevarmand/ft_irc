@@ -1,0 +1,6 @@
+DESC:
+NICK trop long.
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- connexion maintenue

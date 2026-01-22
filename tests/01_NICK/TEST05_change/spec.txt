@@ -1,0 +1,11 @@
+DESC:
+Changement de nick (NICK déjà défini, puis nouveau NICK).
+
+EXPECT:
+- aucune erreur (pas de 43x)
+- le serveur doit émettre un message NICK (changement visible)
+- connexion maintenue
+
+NOTE:
+- la forme exacte du message NICK dépend de l’implémentation
+  (préfixe, username/host si connus, etc.)

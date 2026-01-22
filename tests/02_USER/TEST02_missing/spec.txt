@@ -1,0 +1,6 @@
+DESC:
+Commande USER avec paramètres manquants.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) pour chaque tentative
+- aucune fermeture de connexion

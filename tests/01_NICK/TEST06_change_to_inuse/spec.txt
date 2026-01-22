@@ -1,0 +1,10 @@
+DESC:
+Changement de nick vers un nickname déjà utilisé.
+
+EXPECT:
+- 433 (ERR_NICKNAMEINUSE)
+- le nick original doit rester inchangé
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté)

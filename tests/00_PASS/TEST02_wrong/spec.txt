@@ -1,0 +1,13 @@
+PASS good
+
+OUTPUT attendu:
+(rien)
+DESC:
+PASS <wrong password>
+
+EXPECT:
+- 464 (ERR_PASSWDMISMATCH) (ou message équivalent)
+- notre implémentation drop le client
+
+NOTE:
+- RFC: certains serveurs gardent la connexion, nous on drop

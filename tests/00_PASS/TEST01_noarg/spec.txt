@@ -1,0 +1,7 @@
+DESC:
+PASS <no argument>
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- mention de "PASS"
+- connexion maintenue

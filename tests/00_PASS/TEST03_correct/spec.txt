@@ -1,0 +1,9 @@
+DESC:
+PASS <correct password>
+
+EXPECT:
+- aucune erreur (pas de 46x)
+- connexion maintenue
+
+NOTE:
+- il est normal de ne recevoir aucune reply sur PASS correct (selon implémentation)

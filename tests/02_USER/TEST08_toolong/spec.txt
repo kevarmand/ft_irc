@@ -1,0 +1,10 @@
+DESC:
+USER avec un username volontairement très long.
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- on observe si le serveur tronque ou accepte tel quel, mais il ne doit pas refuser ni planter

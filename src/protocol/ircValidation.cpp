@@ -3,18 +3,42 @@
 
 /* ====== validation ====== */
 
-bool isValidNick(const std::string &name) {
+static bool	isNickSpecial(unsigned char c)
+{
+	return (c == '[' || c == ']' || c == '\\'
+		|| c == '`' || c == '_'
+		|| c == '^' || c == '{'
+		|| c == '|' || c == '}');
+}
+
+static bool	isValidNickChar(unsigned char c)
+{
+	if (std::isalpha(c))
+		return true;
+	if (std::isdigit(c))
+		return true;
+	if (isNickSpecial(c))
+		return true;
+	if (c == '-')
+		return true;
+	return false;
+}
+
+bool	isValidNick(const std::string &name)
+{
+	size_t	i;
+
 	if (name.size() < 1 || name.size() > 9)
 		return false;
-	if (!std::isalpha(static_cast<unsigned char>(name[0])))
+
+	if (!std::isalpha(static_cast<unsigned char>(name[0]))
+		&& !isNickSpecial(static_cast<unsigned char>(name[0])))
 		return false;
 
-	size_t i = 1;
-	while (i < name.size()) {
-		unsigned char c = static_cast<unsigned char>(name[i]);
-		if (!(name[i] == '-' || name[i] == '_' || std::isalpha(c)))
+	for (i = 1; i < name.size(); ++i)
+	{
+		if (!isValidNickChar(static_cast<unsigned char>(name[i])))
 			return false;
-		++i;
 	}
 	return true;
 }

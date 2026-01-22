@@ -1,0 +1,9 @@
+DESC:
+NICK valide (première définition du nickname).
+
+EXPECT:
+- aucune erreur (pas de 43x)
+- connexion maintenue
+
+NOTE:
+- selon implémentation, pas forcément de reply immédiate

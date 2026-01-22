@@ -1,0 +1,6 @@
+DESC:
+NICK invalide (caractère interdit).
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- connexion maintenue

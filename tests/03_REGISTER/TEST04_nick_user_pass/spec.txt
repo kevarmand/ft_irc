@@ -1,0 +1,7 @@
+DESC:
+Ordre NICK -> USER -> PASS.
+
+EXPECT:
+- si PASS est requis: pas de 001 avant PASS, puis 001 après PASS correct
+- sinon: 001 peut arriver avant PASS (comportement à observer)
+- connexion maintenue

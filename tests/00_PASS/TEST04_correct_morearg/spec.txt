@@ -1,0 +1,10 @@
+DESC:
+PASS <correct password> <more arg>
+
+EXPECT:
+- aucune erreur (pas de 46x)
+- connexion maintenue
+
+NOTE:
+- parsing: le password est le premier token après PASS
+- donc si le début est correct, l’argument en plus ne casse pas l’auth

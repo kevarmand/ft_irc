@@ -1,0 +1,6 @@
+DESC:
+Ordre USER -> PASS -> NICK.
+
+EXPECT:
+- enregistrement réussi (001) après réception de NICK
+- connexion maintenue

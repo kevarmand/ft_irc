@@ -1,0 +1,10 @@
+DESC:
+NICK avec un nickname invalide (contient un espace via trailing ":").
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- mention du nickname en cause
+- connexion maintenue
+
+NOTE:
+- ce test vérifie surtout la robustesse du parsing + validation nick

@@ -1,0 +1,6 @@
+DESC:
+Commande USER sans aucun paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- connexion maintenue

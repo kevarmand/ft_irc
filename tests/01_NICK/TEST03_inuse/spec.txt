@@ -1,0 +1,10 @@
+DESC:
+NICK déjà utilisé (collision avec un client existant).
+
+EXPECT:
+- 433 (ERR_NICKNAMEINUSE)
+- mention du nickname demandé
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (client BotanIrc déjà connecté)

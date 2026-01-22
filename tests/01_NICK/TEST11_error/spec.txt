@@ -1,0 +1,10 @@
+DESC:
+Erreur NICK après enregistrement (nickname déjà utilisé).
+
+EXPECT:
+- 433 (ERR_NICKNAMEINUSE)
+- le nickname original reste inchangé
+- connexion maintenue
+
+NOTE:
+- précondition: le client seed BotanIrc est connecté

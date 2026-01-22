@@ -1,0 +1,6 @@
+DESC:
+NICK invalide (préfixe réservé aux channels).
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- connexion maintenue
