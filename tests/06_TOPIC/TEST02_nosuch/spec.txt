@@ -1,0 +1,5 @@
+DESC:
+Changer le topic d'un channel inexistant.
+
+EXPECT:
+- 403 (ERR_NOSUCHCHANNEL)

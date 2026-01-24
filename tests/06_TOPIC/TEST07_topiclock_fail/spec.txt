@@ -1,0 +1,8 @@
+DESC:
+Essayer de changer le topic sur un channel en +t sans être opérateur.
+
+EXPECT:
+- 482 (ERR_CHANOPRIVSNEEDED)
+
+NOTE:
+- précondition utile: seed.sh lancé (#topiclock en +t)

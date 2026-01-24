@@ -1,0 +1,5 @@
+DESC:
+TOPIC sans paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)

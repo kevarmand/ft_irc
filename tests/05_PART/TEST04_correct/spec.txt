@@ -1,0 +1,9 @@
+DESC:
+JOIN #public puis PART #public.
+
+EXPECT:
+- BotanIrc reçoit le PART (broadcast)
+- la connexion reste ouverte (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc dans #public)

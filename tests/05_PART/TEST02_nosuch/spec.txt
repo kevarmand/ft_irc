@@ -1,0 +1,6 @@
+DESC:
+PART sur un channel inexistant.
+
+EXPECT:
+- 403 (ERR_NOSUCHCHANNEL)
+- la connexion reste ouverte (PING répond)

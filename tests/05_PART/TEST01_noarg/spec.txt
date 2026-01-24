@@ -1,0 +1,6 @@
+DESC:
+PART sans paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- la connexion reste ouverte (PING répond)

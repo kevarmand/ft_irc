@@ -1,0 +1,5 @@
+DESC:
+Lecture du topic d'un nouveau channel sans topic défini.
+
+EXPECT:
+- 331 (RPL_NOTOPIC)

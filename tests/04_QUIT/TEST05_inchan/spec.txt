@@ -1,0 +1,10 @@
+DESC:
+Rejoindre un channel existant (#public) puis QUIT.
+Le QUIT doit être broadcast aux autres membres du channel (BotanIrc).
+
+EXPECT:
+- BotanIrc reçoit le message QUIT de quit05 (broadcast channel)
+- après QUIT, la connexion est fermée (test avec PING / broken pipe)
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté dans #public)

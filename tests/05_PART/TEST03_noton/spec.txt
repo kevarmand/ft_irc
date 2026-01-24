@@ -1,0 +1,9 @@
+DESC:
+PART sur un channel existant sans être membre.
+
+EXPECT:
+- 442 (ERR_NOTONCHANNEL)
+- la connexion reste ouverte (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)

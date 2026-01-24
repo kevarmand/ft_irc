@@ -1,0 +1,5 @@
+DESC:
+QUIT envoyé avant enregistrement.
+
+EXPECT:
+- après QUIT, la connexion est fermée (test avec PING)

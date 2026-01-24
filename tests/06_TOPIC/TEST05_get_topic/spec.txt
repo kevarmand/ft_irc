@@ -1,0 +1,6 @@
+DESC:
+Définir un topic puis le lire.
+
+EXPECT:
+- TOPIC set: pas d'erreur
+- lecture: 332 (RPL_TOPIC)

@@ -1,1 +1,1 @@
-PASS <password>
+Tester les 6 ordres possibles entre PASS / NICK / USER.

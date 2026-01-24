@@ -1,0 +1,9 @@
+DESC:
+Créer un nouveau channel, puis le quitter (dernier membre).
+
+EXPECT:
+- la connexion reste ouverte (PING répond)
+- dans les logs serveur: le channel est détruit après le PART (plus aucun membre)
+
+NOTE:
+- vérification "destroy channel" via logs serveur (pas vérifiable côté client sans LIST)

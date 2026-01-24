@@ -1,0 +1,10 @@
+DESC:
+PART deux fois de suite sur le même channel.
+
+EXPECT:
+- premier PART: OK (broadcast si membres)
+- second PART: 442 (ERR_NOTONCHANNEL)
+- la connexion reste ouverte (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)

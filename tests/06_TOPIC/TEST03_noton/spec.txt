@@ -1,0 +1,8 @@
+DESC:
+Changer le topic d'un channel existant sans être membre.
+
+EXPECT:
+- 442 (ERR_NOTONCHANNEL)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)

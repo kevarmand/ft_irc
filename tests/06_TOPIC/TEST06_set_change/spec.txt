@@ -1,0 +1,6 @@
+DESC:
+Définir puis modifier un topic.
+
+EXPECT:
+- pas d'erreur sur les 2 TOPIC set
+- lecture finale: 332 (RPL_TOPIC) avec la nouvelle valeur
