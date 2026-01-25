@@ -1,0 +1,1975 @@
+===== FILE: tests/00_PASS/_cmd.txt =====
+PASS <password>
+===== FILE: tests/00_PASS/TEST01_noarg/send.sh =====
+#!/bin/bash
+
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS${NC}" >&2
+echo "PASS"
+
+===== FILE: tests/00_PASS/TEST01_noarg/spec.txt =====
+DESC:
+PASS <no argument>
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- mention de "PASS"
+- connexion maintenue
+===== FILE: tests/00_PASS/TEST02_wrong/send.sh =====
+#!/bin/bash
+
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS badpass${NC}" >&2
+echo "PASS badpass"
+
+===== FILE: tests/00_PASS/TEST02_wrong/spec.txt =====
+PASS good
+
+OUTPUT attendu:
+(rien)
+DESC:
+PASS <wrong password>
+
+EXPECT:
+- 464 (ERR_PASSWDMISMATCH) (ou message équivalent)
+- notre implémentation drop le client
+
+NOTE:
+- RFC: certains serveurs gardent la connexion, nous on drop
+
+===== FILE: tests/00_PASS/TEST03_correct/send.sh =====
+#!/bin/bash
+
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+===== FILE: tests/00_PASS/TEST03_correct/spec.txt =====
+DESC:
+PASS <correct password>
+
+EXPECT:
+- aucune erreur (pas de 46x)
+- connexion maintenue
+
+NOTE:
+- il est normal de ne recevoir aucune reply sur PASS correct (selon implémentation)
+
+===== FILE: tests/00_PASS/TEST04_correct_morearg/send.sh =====
+#!/bin/bash
+
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc extra${NC}" >&2
+echo "PASS irc extra"
+
+===== FILE: tests/00_PASS/TEST04_correct_morearg/spec.txt =====
+DESC:
+PASS <correct password> <more arg>
+
+EXPECT:
+- aucune erreur (pas de 46x)
+- connexion maintenue
+
+NOTE:
+- parsing: le password est le premier token après PASS
+- donc si le début est correct, l’argument en plus ne casse pas l’auth
+
+===== FILE: tests/00_PASS/TEST05_wrong_morearg/send.sh =====
+#!/bin/bash
+
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS badpass extra${NC}" >&2
+echo "PASS badpass extra"
+
+===== FILE: tests/00_PASS/TEST05_wrong_morearg/spec.txt =====
+DESC:
+PASS <wrong password> <more arg>
+
+EXPECT:
+- 464 (ERR_PASSWDMISMATCH) (ou message équivalent)
+- notre implémentation drop le client
+
+===== FILE: tests/00_PASS/TEST06_after_register/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK PostReg${NC}" >&2
+echo "NICK PostReg"
+echo -e ">>${CYAN}USER u 0 * :u${NC}" >&2
+echo "USER u 0 * :u"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+===== FILE: tests/00_PASS/TEST06_after_register/spec.txt =====
+DESC:
+PASS envoyé après que le client soit enregistré (registered).
+
+EXPECT:
+- 462 (ERR_ALREADYREGISTRED)
+- mention de "PASS"
+- connexion maintenue
+
+NOTE:
+- précondition interne du test: client register via PASS+NICK+USER avant le 2e PASS
+
+===== FILE: tests/01_NICK/_cmd.txt =====
+NICK <nickname>
+===== FILE: tests/01_NICK/TEST01_noarg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK${NC}" >&2
+echo "NICK"
+
+===== FILE: tests/01_NICK/TEST01_noarg/spec.txt =====
+DESC:
+NICK sans argument.
+
+EXPECT:
+- 431 (ERR_NONICKNAMEGIVEN)
+- mention de "NICK"
+- connexion maintenue
+
+===== FILE: tests/01_NICK/TEST02_invalid/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK :bad nick${NC}" >&2
+echo "NICK :bad nick"
+
+===== FILE: tests/01_NICK/TEST02_invalid/spec.txt =====
+DESC:
+NICK avec un nickname invalide (contient un espace via trailing ":").
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- mention du nickname en cause
+- connexion maintenue
+
+NOTE:
+- ce test vérifie surtout la robustesse du parsing + validation nick
+
+===== FILE: tests/01_NICK/TEST03_inuse/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK BotanIrc${NC}" >&2
+echo "NICK BotanIrc"
+
+===== FILE: tests/01_NICK/TEST03_inuse/spec.txt =====
+DESC:
+NICK déjà utilisé (collision avec un client existant).
+
+EXPECT:
+- 433 (ERR_NICKNAMEINUSE)
+- mention du nickname demandé
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (client BotanIrc déjà connecté)
+
+===== FILE: tests/01_NICK/TEST04_correct/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK KevinTest${NC}" >&2
+echo "NICK KevinTest"
+
+===== FILE: tests/01_NICK/TEST04_correct/spec.txt =====
+DESC:
+NICK valide (première définition du nickname).
+
+EXPECT:
+- aucune erreur (pas de 43x)
+- connexion maintenue
+
+NOTE:
+- selon implémentation, pas forcément de reply immédiate
+
+===== FILE: tests/01_NICK/TEST05_change/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK OldNick${NC}" >&2
+echo "NICK OldNick"
+echo -e ">>${CYAN}NICK NewNick${NC}" >&2
+echo "NICK NewNick"
+
+===== FILE: tests/01_NICK/TEST05_change/spec.txt =====
+DESC:
+Changement de nick (NICK déjà défini, puis nouveau NICK).
+
+EXPECT:
+- aucune erreur (pas de 43x)
+- le serveur doit émettre un message NICK (changement visible)
+- connexion maintenue
+
+NOTE:
+- la forme exacte du message NICK dépend de l’implémentation
+  (préfixe, username/host si connus, etc.)
+
+===== FILE: tests/01_NICK/TEST06_change_to_inuse/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK MyNick${NC}" >&2
+echo "NICK MyNick"
+echo -e ">>${CYAN}NICK BotanIrc${NC}" >&2
+echo "NICK BotanIrc"
+
+===== FILE: tests/01_NICK/TEST06_change_to_inuse/spec.txt =====
+DESC:
+Changement de nick vers un nickname déjà utilisé.
+
+EXPECT:
+- 433 (ERR_NICKNAMEINUSE)
+- le nick original doit rester inchangé
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté)
+
+===== FILE: tests/01_NICK/TEST07_invalid/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK #kddk${NC}" >&2
+echo "NICK #kddk"
+
+===== FILE: tests/01_NICK/TEST07_invalid/spec.txt =====
+DESC:
+NICK invalide (préfixe réservé aux channels).
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- connexion maintenue
+
+===== FILE: tests/01_NICK/TEST08_invalid/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK bad:nick${NC}" >&2
+echo "NICK bad:nick"
+
+===== FILE: tests/01_NICK/TEST08_invalid/spec.txt =====
+DESC:
+NICK invalide (caractère interdit).
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- connexion maintenue
+
+===== FILE: tests/01_NICK/TEST09_toolong/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK abcdefghij${NC}" >&2
+echo "NICK abcdefghij"
+
+===== FILE: tests/01_NICK/TEST09_toolong/spec.txt =====
+DESC:
+NICK trop long.
+
+EXPECT:
+- 432 (ERR_ERRONEUSNICKNAME)
+- connexion maintenue
+
+===== FILE: tests/01_NICK/TEST10_change/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK short${NC}" >&2
+echo "NICK short"
+echo -e ">>${CYAN}USER u 0 * :u${NC}" >&2
+echo "USER u 0 * :u"
+
+sleep 0.1
+
+echo -e ">>${CYAN}NICK newnick${NC}" >&2
+echo "NICK newnick"
+
+===== FILE: tests/01_NICK/TEST10_change/spec.txt =====
+DESC:
+Changement de NICK après enregistrement.
+
+EXPECT:
+- aucune erreur (pas de 43x)
+- le serveur émet un message NICK
+- connexion maintenue
+
+===== FILE: tests/01_NICK/TEST11_error/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK userA${NC}" >&2
+echo "NICK userA"
+echo -e ">>${CYAN}USER u 0 * :u${NC}" >&2
+echo "USER u 0 * :u"
+
+sleep 0.1
+
+echo -e ">>${CYAN}NICK BotanIrc${NC}" >&2
+echo "NICK BotanIrc"
+
+===== FILE: tests/01_NICK/TEST11_error/spec.txt =====
+DESC:
+Erreur NICK après enregistrement (nickname déjà utilisé).
+
+EXPECT:
+- 433 (ERR_NICKNAMEINUSE)
+- le nickname original reste inchangé
+- connexion maintenue
+
+NOTE:
+- précondition: le client seed BotanIrc est connecté
+
+===== FILE: tests/02_USER/_cmd.txt =====
+USER <username> <hostname> <servername> <realname>
+===== FILE: tests/02_USER/TEST01_noarg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}USER${NC}" >&2
+echo "USER"
+
+===== FILE: tests/02_USER/TEST01_noarg/spec.txt =====
+DESC:
+Commande USER sans aucun paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- connexion maintenue
+
+===== FILE: tests/02_USER/TEST02_missing/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# USER avec paramètres insuffisants
+
+echo -e ">>${CYAN}USER bob${NC}" >&2
+echo "USER bob"
+
+sleep 0.1
+
+echo -e ">>${CYAN}USER bob 0 *${NC}" >&2
+echo "USER bob 0 *"
+
+===== FILE: tests/02_USER/TEST02_missing/spec.txt =====
+DESC:
+Commande USER avec paramètres manquants.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) pour chaque tentative
+- aucune fermeture de connexion
+
+===== FILE: tests/02_USER/TEST03_correct/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userok${NC}" >&2
+echo "NICK userok"
+
+echo -e ">>${CYAN}USER userok 0 * :Regular user${NC}" >&2
+echo "USER userok 0 * :Regular user"
+
+===== FILE: tests/02_USER/TEST03_correct/spec.txt =====
+DESC:
+Commande USER correcte dans une séquence d'enregistrement valide.
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+===== FILE: tests/02_USER/TEST04cmorearg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK usermore${NC}" >&2
+echo "NICK usermore"
+
+# USER avec arguments en trop avant le trailing
+echo -e ">>${CYAN}USER usermore 0 * username more1 :Realname extra garbage${NC}" >&2
+echo "USER usermore 0 * username more1 :Realname extra garbage"
+
+===== FILE: tests/02_USER/TEST04cmorearg/spec.txt =====
+DESC:
+Commande USER correcte mais avec des arguments supplémentaires avant le trailing.
+
+EXPECT:
+- aucune erreur liée à USER
+- les arguments en trop sont ignorés
+- enregistrement réussi (001)
+- connexion maintenue
+
+===== FILE: tests/02_USER/TEST05_trailling/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userempty${NC}" >&2
+echo "NICK userempty"
+
+# Realname présent mais vide
+echo -e ">>${CYAN}USER userempty 0 * :${NC}" >&2
+echo "USER userempty 0 * :"
+===== FILE: tests/02_USER/TEST05_trailling/spec.txt =====
+DESC:
+Commande USER avec un realname vide (trailing présent mais sans contenu).
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- ce test vérifie uniquement la gestion du realname vide
+- pas de test de parsing générique (':' obligatoire déjà couvert ailleurs)
+
+===== FILE: tests/02_USER/TEST06_after/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userafter${NC}" >&2
+echo "NICK userafter"
+
+echo -e ">>${CYAN}USER userafter 0 * :First USER${NC}" >&2
+echo "USER userafter 0 * :First USER"
+
+sleep 0.1
+
+echo -e ">>${CYAN}USER other 0 * :Second USER after register${NC}" >&2
+echo "USER other 0 * :Second USER after register"
+
+===== FILE: tests/02_USER/TEST06_after/spec.txt =====
+DESC:
+Envoi de USER après enregistrement (USER déjà fourni).
+
+EXPECT:
+- 462 (ERR_ALREADYREGISTRED) sur le second USER
+- connexion maintenue
+
+===== FILE: tests/02_USER/TEST07_collision/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition: seed.sh lancé (BotanIrc connecté)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK usercol${NC}" >&2
+echo "NICK usercol"
+
+# Username identique à BotanIrc (collision volontaire sur USERNAME)
+echo -e ">>${CYAN}USER botanirc 0 * :Collision username${NC}" >&2
+echo "USER botanirc 0 * :Collision username"
+
+===== FILE: tests/02_USER/TEST07_collision/spec.txt =====
+DESC:
+Collision sur USERNAME avec le seed (BotanIrc).
+
+EXPECT:
+- aucune erreur liée à USER (pas de notion de "username in use")
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté)
+
+===== FILE: tests/02_USER/TEST08_toolong/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+LONG_USER="botanirc_0123456789_0123456789_0123456789_0123456789_0123456789_0123456789_0123456789"
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userlong${NC}" >&2
+echo "NICK userlong"
+
+echo -e ">>${CYAN}USER ${LONG_USER} 0 * :Very long username${NC}" >&2
+echo "USER ${LONG_USER} 0 * :Very long username"
+
+===== FILE: tests/02_USER/TEST08_toolong/spec.txt =====
+DESC:
+USER avec un username volontairement très long.
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- on observe si le serveur tronque ou accepte tel quel, mais il ne doit pas refuser ni planter
+
+===== FILE: tests/03_REGISTER/_cmd.txt =====
+Tester les 6 ordres possibles entre PASS / NICK / USER.
+===== FILE: tests/03_REGISTER/TEST01_pass_nick_user/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK reg01${NC}" >&2
+echo "NICK reg01"
+echo -e ">>${CYAN}USER reg01 0 * :reg01${NC}" >&2
+echo "USER reg01 0 * :reg01"
+
+===== FILE: tests/03_REGISTER/TEST01_pass_nick_user/spec.txt =====
+DESC:
+Ordre PASS -> NICK -> USER.
+
+EXPECT:
+- enregistrement réussi (001)
+- aucune erreur de type 46x liée à l'ordre
+- connexion maintenue
+
+===== FILE: tests/03_REGISTER/TEST02_pass_user_nick/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}USER reg02 0 * :reg02${NC}" >&2
+echo "USER reg02 0 * :reg02"
+echo -e ">>${CYAN}NICK reg02${NC}" >&2
+echo "NICK reg02"
+
+===== FILE: tests/03_REGISTER/TEST02_pass_user_nick/spec.txt =====
+DESC:
+Ordre PASS -> USER -> NICK.
+
+EXPECT:
+- enregistrement réussi (001) après réception de NICK
+- connexion maintenue
+
+===== FILE: tests/03_REGISTER/TEST03_nick_pass_user/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK reg03${NC}" >&2
+echo "NICK reg03"
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}USER reg03 0 * :reg03${NC}" >&2
+echo "USER reg03 0 * :reg03"
+
+===== FILE: tests/03_REGISTER/TEST03_nick_pass_user/spec.txt =====
+DESC:
+Ordre NICK -> PASS -> USER.
+
+EXPECT:
+- enregistrement réussi (001)
+- pas d'enregistrement avant d'avoir PASS correct (si PASS requis)
+- connexion maintenue
+
+===== FILE: tests/03_REGISTER/TEST04_nick_user_pass/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}NICK reg04${NC}" >&2
+echo "NICK reg04"
+echo -e ">>${CYAN}USER reg04 0 * :reg04${NC}" >&2
+echo "USER reg04 0 * :reg04"
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+===== FILE: tests/03_REGISTER/TEST04_nick_user_pass/spec.txt =====
+DESC:
+Ordre NICK -> USER -> PASS.
+
+EXPECT:
+- si PASS est requis: pas de 001 avant PASS, puis 001 après PASS correct
+- sinon: 001 peut arriver avant PASS (comportement à observer)
+- connexion maintenue
+
+===== FILE: tests/03_REGISTER/TEST05_user_pass_nick/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}USER reg05 0 * :reg05${NC}" >&2
+echo "USER reg05 0 * :reg05"
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK reg05${NC}" >&2
+echo "NICK reg05"
+
+===== FILE: tests/03_REGISTER/TEST05_user_pass_nick/spec.txt =====
+DESC:
+Ordre USER -> PASS -> NICK.
+
+EXPECT:
+- enregistrement réussi (001) après réception de NICK
+- connexion maintenue
+
+===== FILE: tests/03_REGISTER/TEST06_user_nick_pass/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}USER reg06 0 * :reg06${NC}" >&2
+echo "USER reg06 0 * :reg06"
+echo -e ">>${CYAN}NICK reg06${NC}" >&2
+echo "NICK reg06"
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+===== FILE: tests/03_REGISTER/TEST06_user_nick_pass/spec.txt =====
+DESC:
+Ordre USER -> NICK -> PASS.
+
+EXPECT:
+- si PASS est requis: pas de 001 avant PASS, puis 001 après PASS correct
+- sinon: 001 peut arriver avant PASS (comportement à observer)
+- connexion maintenue
+
+===== FILE: tests/04_QUIT/_cmd.txt =====
+QUIT [<message>]
+
+===== FILE: tests/04_QUIT/TEST01_simple/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK quit01${NC}" >&2
+echo "NICK quit01"
+echo -e ">>${CYAN}USER quit01 0 * :quit01${NC}" >&2
+echo "USER quit01 0 * :quit01"
+
+
+sleep 0.1
+
+echo -e ">>${CYAN}QUIT${NC}" >&2
+echo "QUIT"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/04_QUIT/TEST01_simple/spec.txt =====
+DESC:
+QUIT simple après enregistrement.
+
+EXPECT:
+- après QUIT, la connexion est fermée (test avec PING)
+
+===== FILE: tests/04_QUIT/TEST02_message/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK quit02${NC}" >&2
+echo "NICK quit02"
+echo -e ">>${CYAN}USER quit02 0 * :quit02${NC}" >&2
+echo "USER quit02 0 * :quit02"
+
+sleep 0.1
+
+echo -e ">>${CYAN}QUIT :bye bye${NC}" >&2
+echo "QUIT :bye bye"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/04_QUIT/TEST02_message/spec.txt =====
+DESC:
+QUIT avec message après enregistrement.
+
+EXPECT:
+- après QUIT, la connexion est fermée (test avec PING)
+
+===== FILE: tests/04_QUIT/TEST03_before_register/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}QUIT${NC}" >&2
+echo "QUIT"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/04_QUIT/TEST03_before_register/spec.txt =====
+DESC:
+QUIT envoyé avant enregistrement.
+
+EXPECT:
+- après QUIT, la connexion est fermée (test avec PING)
+
+===== FILE: tests/04_QUIT/TEST04_double/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK quit04${NC}" >&2
+echo "NICK quit04"
+echo -e ">>${CYAN}USER quit04 0 * :quit04${NC}" >&2
+echo "USER quit04 0 * :quit04"
+
+sleep 0.1
+
+echo -e ">>${CYAN}QUIT${NC}" >&2
+echo "QUIT"
+
+sleep 0.1
+
+echo -e ">>${CYAN}QUIT${NC}" >&2
+echo "QUIT"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/04_QUIT/TEST04_double/spec.txt =====
+DESC:
+Deux commandes QUIT envoyées de suite après enregistrement.
+
+EXPECT:
+- après le premier QUIT, la connexion est fermée (test avec PING)
+
+===== FILE: tests/04_QUIT/TEST05_inchan/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition: seed.sh lancé (BotanIrc connecté et déjà dans #public)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK quit05${NC}" >&2
+echo "NICK quit05"
+echo -e ">>${CYAN}USER quit05 0 * :quit05${NC}" >&2
+echo "USER quit05 0 * :quit05"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN #public${NC}" >&2
+echo "JOIN #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}QUIT :bye${NC}" >&2
+echo "QUIT :bye"
+
+sleep 0.1
+
+# Sonde post-QUIT: doit échouer (connexion fermée)
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/04_QUIT/TEST05_inchan/spec.txt =====
+DESC:
+Rejoindre un channel existant (#public) puis QUIT.
+Le QUIT doit être broadcast aux autres membres du channel (BotanIrc).
+
+EXPECT:
+- BotanIrc reçoit le message QUIT de quit05 (broadcast channel)
+- après QUIT, la connexion est fermée (test avec PING / broken pipe)
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté dans #public)
+
+===== FILE: tests/05_PART/_cmd.txt =====
+Tester les 6 ordres possibles entre PASS / NICK / USER.
+===== FILE: tests/05_PART/TEST01_noarg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PART${NC}" >&2
+echo "PART"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/05_PART/TEST01_noarg/spec.txt =====
+DESC:
+PART sans paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- la connexion reste ouverte (PING répond)
+
+===== FILE: tests/05_PART/TEST02_nosuch/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK part02${NC}" >&2
+echo "NICK part02"
+echo -e ">>${CYAN}USER part02 0 * :part02${NC}" >&2
+echo "USER part02 0 * :part02"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PART #doesnotexist${NC}" >&2
+echo "PART #doesnotexist"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/05_PART/TEST02_nosuch/spec.txt =====
+DESC:
+PART sur un channel inexistant.
+
+EXPECT:
+- 403 (ERR_NOSUCHCHANNEL)
+- la connexion reste ouverte (PING répond)
+
+===== FILE: tests/05_PART/TEST03_noton/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition utile: seed.sh lancé (#public existe)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK part03${NC}" >&2
+echo "NICK part03"
+echo -e ">>${CYAN}USER part03 0 * :part03${NC}" >&2
+echo "USER part03 0 * :part03"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PART #public${NC}" >&2
+echo "PART #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/05_PART/TEST03_noton/spec.txt =====
+DESC:
+PART sur un channel existant sans être membre.
+
+EXPECT:
+- 442 (ERR_NOTONCHANNEL)
+- la connexion reste ouverte (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)
+
+===== FILE: tests/05_PART/TEST04_correct/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition utile: seed.sh lancé (BotanIrc dans #public)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK part04${NC}" >&2
+echo "NICK part04"
+echo -e ">>${CYAN}USER part04 0 * :part04${NC}" >&2
+echo "USER part04 0 * :part04"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN #public${NC}" >&2
+echo "JOIN #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PART #public${NC}" >&2
+echo "PART #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/05_PART/TEST04_correct/spec.txt =====
+DESC:
+JOIN #public puis PART #public.
+
+EXPECT:
+- BotanIrc reçoit le PART (broadcast)
+- la connexion reste ouverte (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc dans #public)
+
+===== FILE: tests/05_PART/TEST05_destroy/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+CHAN="#tmpdestroy_part05"
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK part05${NC}" >&2
+echo "NICK part05"
+echo -e ">>${CYAN}USER part05 0 * :part05${NC}" >&2
+echo "USER part05 0 * :part05"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN ${CHAN}${NC}" >&2
+echo "JOIN ${CHAN}"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PART ${CHAN}${NC}" >&2
+echo "PART ${CHAN}"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/05_PART/TEST05_destroy/spec.txt =====
+DESC:
+Créer un nouveau channel, puis le quitter (dernier membre).
+
+EXPECT:
+- la connexion reste ouverte (PING répond)
+- dans les logs serveur: le channel est détruit après le PART (plus aucun membre)
+
+NOTE:
+- vérification "destroy channel" via logs serveur (pas vérifiable côté client sans LIST)
+
+===== FILE: tests/05_PART/TEST06_double/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition utile: seed.sh lancé (#public existe)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK part06${NC}" >&2
+echo "NICK part06"
+echo -e ">>${CYAN}USER part06 0 * :part06${NC}" >&2
+echo "USER part06 0 * :part06"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN #public${NC}" >&2
+echo "JOIN #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PART #public${NC}" >&2
+echo "PART #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PART #public${NC}" >&2
+echo "PART #public"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PING :OhYeahServer${NC}" >&2
+echo "PING :OhYeahServer"
+
+===== FILE: tests/05_PART/TEST06_double/spec.txt =====
+DESC:
+PART deux fois de suite sur le même channel.
+
+EXPECT:
+- premier PART: OK (broadcast si membres)
+- second PART: 442 (ERR_NOTONCHANNEL)
+- la connexion reste ouverte (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)
+
+===== FILE: tests/06_TOPIC/_cmd.txt =====
+TOPIC <channel> [<topic>]
+===== FILE: tests/06_TOPIC/TEST01_noarg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic01${NC}" >&2
+echo "NICK topic01"
+echo -e ">>${CYAN}USER topic01 0 * :topic01${NC}" >&2
+echo "USER topic01 0 * :topic01"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC${NC}" >&2
+echo "TOPIC"
+
+===== FILE: tests/06_TOPIC/TEST01_noarg/spec.txt =====
+DESC:
+TOPIC sans paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+
+===== FILE: tests/06_TOPIC/TEST02_nosuch/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic02${NC}" >&2
+echo "NICK topic02"
+echo -e ">>${CYAN}USER topic02 0 * :topic02${NC}" >&2
+echo "USER topic02 0 * :topic02"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC #doesnotexist :hello${NC}" >&2
+echo "TOPIC #doesnotexist :hello"
+
+===== FILE: tests/06_TOPIC/TEST02_nosuch/spec.txt =====
+DESC:
+Changer le topic d'un channel inexistant.
+
+EXPECT:
+- 403 (ERR_NOSUCHCHANNEL)
+
+===== FILE: tests/06_TOPIC/TEST03_noton/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition utile: seed.sh lancé (#public existe)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic03${NC}" >&2
+echo "NICK topic03"
+echo -e ">>${CYAN}USER topic03 0 * :topic03${NC}" >&2
+echo "USER topic03 0 * :topic03"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC #public :hello${NC}" >&2
+echo "TOPIC #public :hello"
+
+===== FILE: tests/06_TOPIC/TEST03_noton/spec.txt =====
+DESC:
+Changer le topic d'un channel existant sans être membre.
+
+EXPECT:
+- 442 (ERR_NOTONCHANNEL)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)
+
+===== FILE: tests/06_TOPIC/TEST04_get_notopic/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+CHAN="#t_notopic_04"
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic04${NC}" >&2
+echo "NICK topic04"
+echo -e ">>${CYAN}USER topic04 0 * :topic04${NC}" >&2
+echo "USER topic04 0 * :topic04"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN ${CHAN}${NC}" >&2
+echo "JOIN ${CHAN}"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC ${CHAN}${NC}" >&2
+echo "TOPIC ${CHAN}"
+
+===== FILE: tests/06_TOPIC/TEST04_get_notopic/spec.txt =====
+DESC:
+Lecture du topic d'un nouveau channel sans topic défini.
+
+EXPECT:
+- 331 (RPL_NOTOPIC)
+
+===== FILE: tests/06_TOPIC/TEST05_get_topic/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+CHAN="#t_topic_05"
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic05${NC}" >&2
+echo "NICK topic05"
+echo -e ">>${CYAN}USER topic05 0 * :topic05${NC}" >&2
+echo "USER topic05 0 * :topic05"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN ${CHAN}${NC}" >&2
+echo "JOIN ${CHAN}"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC ${CHAN} :first topic${NC}" >&2
+echo "TOPIC ${CHAN} :first topic"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC ${CHAN}${NC}" >&2
+echo "TOPIC ${CHAN}"
+
+===== FILE: tests/06_TOPIC/TEST05_get_topic/spec.txt =====
+DESC:
+Définir un topic puis le lire.
+
+EXPECT:
+- TOPIC set: pas d'erreur
+- lecture: 332 (RPL_TOPIC)
+
+===== FILE: tests/06_TOPIC/TEST06_set_change/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+CHAN="#t_change_06"
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic06${NC}" >&2
+echo "NICK topic06"
+echo -e ">>${CYAN}USER topic06 0 * :topic06${NC}" >&2
+echo "USER topic06 0 * :topic06"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN ${CHAN}${NC}" >&2
+echo "JOIN ${CHAN}"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC ${CHAN} :first${NC}" >&2
+echo "TOPIC ${CHAN} :first"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC ${CHAN} :second${NC}" >&2
+echo "TOPIC ${CHAN} :second"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC ${CHAN}${NC}" >&2
+echo "TOPIC ${CHAN}"
+
+===== FILE: tests/06_TOPIC/TEST06_set_change/spec.txt =====
+DESC:
+Définir puis modifier un topic.
+
+EXPECT:
+- pas d'erreur sur les 2 TOPIC set
+- lecture finale: 332 (RPL_TOPIC) avec la nouvelle valeur
+
+===== FILE: tests/06_TOPIC/TEST07_topiclock_fail/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition utile: seed.sh lancé (#topiclock existe et est en +t)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK topic07${NC}" >&2
+echo "NICK topic07"
+echo -e ">>${CYAN}USER topic07 0 * :topic07${NC}" >&2
+echo "USER topic07 0 * :topic07"
+
+sleep 0.1
+
+echo -e ">>${CYAN}JOIN #topiclock${NC}" >&2
+echo "JOIN #topiclock"
+
+sleep 0.1
+
+echo -e ">>${CYAN}TOPIC #topiclock :try change${NC}" >&2
+echo "TOPIC #topiclock :try change"
+
+===== FILE: tests/06_TOPIC/TEST07_topiclock_fail/spec.txt =====
+DESC:
+Essayer de changer le topic sur un channel en +t sans être opérateur.
+
+EXPECT:
+- 482 (ERR_CHANOPRIVSNEEDED)
+
+NOTE:
+- précondition utile: seed.sh lancé (#topiclock en +t)
+
+===== FILE: tests/07_PRIVMSG/_cmd.txt =====
+PRIVMSG <target> :<text>
+
+===== FILE: tests/07_PRIVMSG/TEST01_noarg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+echo -e ">>${CYAN}NICK msg01${NC}" >&2
+echo "NICK msg01"
+echo -e ">>${CYAN}USER msg01 0 * :msg01${NC}" >&2
+echo "USER msg01 0 * :msg01"
+
+sleep 0.1
+
+echo -e ">>${CYAN}PRIVMSG${NC}" >&2
+echo "PRIVMSG"
+
+===== FILE: tests/07_PRIVMSG/TEST01_noarg/spec.txt =====
+DESC:
+Commande USER sans aucun paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- connexion maintenue
+
+===== FILE: tests/07_PRIVMSG/TEST02_missing/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# USER avec paramètres insuffisants
+
+echo -e ">>${CYAN}USER bob${NC}" >&2
+echo "USER bob"
+
+sleep 0.1
+
+echo -e ">>${CYAN}USER bob 0 *${NC}" >&2
+echo "USER bob 0 *"
+
+===== FILE: tests/07_PRIVMSG/TEST02_missing/spec.txt =====
+DESC:
+Commande USER avec paramètres manquants.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) pour chaque tentative
+- aucune fermeture de connexion
+
+===== FILE: tests/07_PRIVMSG/TEST03_correct/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userok${NC}" >&2
+echo "NICK userok"
+
+echo -e ">>${CYAN}USER userok 0 * :Regular user${NC}" >&2
+echo "USER userok 0 * :Regular user"
+
+===== FILE: tests/07_PRIVMSG/TEST03_correct/spec.txt =====
+DESC:
+Commande USER correcte dans une séquence d'enregistrement valide.
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+===== FILE: tests/07_PRIVMSG/TEST04cmorearg/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK usermore${NC}" >&2
+echo "NICK usermore"
+
+# USER avec arguments en trop avant le trailing
+echo -e ">>${CYAN}USER usermore 0 * username more1 :Realname extra garbage${NC}" >&2
+echo "USER usermore 0 * username more1 :Realname extra garbage"
+
+===== FILE: tests/07_PRIVMSG/TEST04cmorearg/spec.txt =====
+DESC:
+Commande USER correcte mais avec des arguments supplémentaires avant le trailing.
+
+EXPECT:
+- aucune erreur liée à USER
+- les arguments en trop sont ignorés
+- enregistrement réussi (001)
+- connexion maintenue
+
+===== FILE: tests/07_PRIVMSG/TEST05_trailling/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userempty${NC}" >&2
+echo "NICK userempty"
+
+# Realname présent mais vide
+echo -e ">>${CYAN}USER userempty 0 * :${NC}" >&2
+echo "USER userempty 0 * :"
+===== FILE: tests/07_PRIVMSG/TEST05_trailling/spec.txt =====
+DESC:
+Commande USER avec un realname vide (trailing présent mais sans contenu).
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- ce test vérifie uniquement la gestion du realname vide
+- pas de test de parsing générique (':' obligatoire déjà couvert ailleurs)
+
+===== FILE: tests/07_PRIVMSG/TEST06_after/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userafter${NC}" >&2
+echo "NICK userafter"
+
+echo -e ">>${CYAN}USER userafter 0 * :First USER${NC}" >&2
+echo "USER userafter 0 * :First USER"
+
+sleep 0.1
+
+echo -e ">>${CYAN}USER other 0 * :Second USER after register${NC}" >&2
+echo "USER other 0 * :Second USER after register"
+
+===== FILE: tests/07_PRIVMSG/TEST06_after/spec.txt =====
+DESC:
+Envoi de USER après enregistrement (USER déjà fourni).
+
+EXPECT:
+- 462 (ERR_ALREADYREGISTRED) sur le second USER
+- connexion maintenue
+
+===== FILE: tests/07_PRIVMSG/TEST07_collision/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+# Précondition: seed.sh lancé (BotanIrc connecté)
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK usercol${NC}" >&2
+echo "NICK usercol"
+
+# Username identique à BotanIrc (collision volontaire sur USERNAME)
+echo -e ">>${CYAN}USER botanirc 0 * :Collision username${NC}" >&2
+echo "USER botanirc 0 * :Collision username"
+
+===== FILE: tests/07_PRIVMSG/TEST07_collision/spec.txt =====
+DESC:
+Collision sur USERNAME avec le seed (BotanIrc).
+
+EXPECT:
+- aucune erreur liée à USER (pas de notion de "username in use")
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté)
+
+===== FILE: tests/07_PRIVMSG/TEST08_toolong/send.sh =====
+#!/bin/bash
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+LONG_USER="botanirc_0123456789_0123456789_0123456789_0123456789_0123456789_0123456789_0123456789"
+
+echo -e ">>${CYAN}PASS irc${NC}" >&2
+echo "PASS irc"
+
+echo -e ">>${CYAN}NICK userlong${NC}" >&2
+echo "NICK userlong"
+
+echo -e ">>${CYAN}USER ${LONG_USER} 0 * :Very long username${NC}" >&2
+echo "USER ${LONG_USER} 0 * :Very long username"
+
+===== FILE: tests/07_PRIVMSG/TEST08_toolong/spec.txt =====
+DESC:
+USER avec un username volontairement très long.
+
+EXPECT:
+- aucune erreur liée à USER
+- enregistrement réussi (001)
+- connexion maintenue
+
+NOTE:
+- on observe si le serveur tronque ou accepte tel quel, mais il ne doit pas refuser ni planter
+
+===== FILE: tests/dd =====
+PASS irc
+NICK msg01
+USER msg01 0 * :msg01
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+PRIVMSG #e :d 
+
+===== FILE: tests/results.log =====
+2026-01-22 10:55:26 QUIT PASS/TEST02_good
+2026-01-22 14:04:35 QUIT PASS/TEST01_noarg
+2026-01-22 14:04:51 QUIT PASS/TEST01_noarg
+2026-01-22 14:23:58 QUIT PASS/TEST01_noarg
+
+===== FILE: tests/run.sh =====
+#!/bin/bash
+set -u
+
+# =========================
+# IRC manual test runner
+# =========================
+#
+# Layout:
+#   tests/
+#     run.sh
+#     PASS/_cmd.txt
+#     PASS/TEST01_xxx/{send.sh,spec.txt}
+#     JOIN/_cmd.txt
+#     JOIN/TEST01_xxx/{send.sh,spec.txt}
+#
+# Run modes:
+#   ./tests/run.sh           -> run all suites
+#   ./tests/run.sh PASS      -> run suite PASS
+#   ./tests/run.sh PASS 1    -> run only PASS/TEST01_*
+#
+# After each test:
+#   Enter -> next test
+#   r     -> replay
+#   k     -> mark KO (log) then next
+#   q     -> quit
+
+# =========================
+# Config (override via env)
+# =========================
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-6667}"
+PASS="${PASS:-irc}"
+
+NC_BIN="${NC_BIN:-nc}"
+NC_ARGS="${NC_ARGS:--C -w 1}"
+
+# Colors (keep it minimal and consistent)
+BANNER_COLOR='\033[1;33m'   # yellow/brown
+CMD_COLOR='\033[0;36m'      # cyan (ONLY for input, used in send.sh)
+ERROR_COLOR='\033[0;31m'    # red (runner errors only)
+BOLD='\033[1m'
+DIM='\033[2m'
+RESET='\033[0m'
+
+# Banner width (keep consistent)
+BANNER_W=70
+
+# =========================
+# Small helpers
+# =========================
+
+repeat_char() {
+	local ch="$1"
+	local n="$2"
+	local s=""
+	while [ "$n" -gt 0 ]; do
+		s="${s}${ch}"
+		n=$((n - 1))
+	done
+	printf "%s" "$s"
+}
+
+banner_center() {
+	# Print a centered banner line with '=' padding.
+	# Example: ===== SUITE: PASS =====
+	local text="$1"
+	local len="${#text}"
+	local pad_total=$((BANNER_W - len))
+	local left=$((pad_total / 2))
+	local right=$((pad_total - left))
+
+	if [ "$pad_total" -lt 2 ]; then
+		printf "%s\n" "$text"
+		return
+	fi
+	printf "%b%s %s %s%b\n" \
+		"$BANNER_COLOR" \
+		"$(repeat_char "=" "$left")" \
+		"$text" \
+		"$(repeat_char "=" "$right")" \
+		"$RESET"
+}
+
+banner_line() {
+	# Print a full line banner using '-'
+	local text="$1"
+	printf "%b%s %s %s%b\n" \
+		"$BANNER_COLOR" \
+		"$(repeat_char "-" 20)" \
+		"$text" \
+		"$(repeat_char "-" 20)" \
+		"$RESET"
+}
+
+banner_short() {
+	# Short begin/end banner
+	local text="$1"
+	printf "%b==== %s ====%b\n" "$BANNER_COLOR" "$text" "$RESET"
+}
+
+is_number() {
+	case "$1" in
+		''|*[!0-9]*)
+			return 1
+			;;
+		*)
+			return 0
+			;;
+	esac
+}
+
+list_tests() {
+	# prints full paths to TESTNN_* directories, sorted
+	find "$1" -maxdepth 1 -type d -name 'TEST[0-9][0-9]_*' | sort
+}
+
+pick_test_by_number() {
+	local suite_dir="$1"
+	local n="$2"
+	local nn
+	local found
+
+	printf -v nn "%02d" "$n"
+	found="$(find "$suite_dir" -maxdepth 1 -type d -name "TEST${nn}_*" | sort | head -n 1)"
+	if [ -z "$found" ]; then
+		return 1
+	fi
+	echo "$found"
+	return 0
+}
+
+# =========================
+# Spec parsing (spec.txt)
+# =========================
+#
+# spec.txt contains sections:
+#   DESC:
+#   EXPECT:
+#   NOTE:   (optional)
+#
+# We keep parsing very simple:
+# - detect section headers exactly
+# - print titles in a subtle style
+# - print content indented
+
+print_spec_file() {
+	local file="$1"
+	local section=""
+	local saw_desc=0
+	local saw_expect=0
+
+	if [ ! -f "$file" ]; then
+		printf "%bMissing spec.txt%b\n" "$ERROR_COLOR" "$RESET"
+		return 1
+	fi
+
+	while IFS= read -r line || [ -n "$line" ]; do
+		case "$line" in
+			"DESC:"|"EXPECT:"|"NOTE:")
+				section="$line"
+				if [ "$section" = "DESC:" ]; then
+					saw_desc=1
+					printf "%b%s%b\n" "$BOLD" "DESC" "$RESET"
+				elif [ "$section" = "EXPECT:" ]; then
+					saw_expect=1
+					printf "%b%s%b\n" "$BOLD" "EXPECT" "$RESET"
+				else
+					printf "%b%s%b\n" "$BOLD" "NOTE" "$RESET"
+				fi
+				continue
+				;;
+		esac
+
+		# Blank line: keep it (but only if we are inside a section)
+		if [ -z "$line" ]; then
+			if [ -n "$section" ]; then
+				echo
+			fi
+			continue
+		fi
+
+		# Normal content line: indent for readability
+		if [ -n "$section" ]; then
+			printf "  %s\n" "$line"
+		else
+			# If someone forgets headers, still show the line
+			printf "%s\n" "$line"
+		fi
+	done < "$file"
+
+	# Minimal validation: DESC and EXPECT should exist
+	if [ "$saw_desc" -eq 0 ] || [ "$saw_expect" -eq 0 ]; then
+		printf "%bWarning:%b spec.txt should contain DESC: and EXPECT:\n" "$ERROR_COLOR" "$RESET"
+	fi
+	return 0
+}
+
+# =========================
+# Experience runner
+# =========================
+run_experience() {
+	# send.sh writes protocol lines on stdout (piped to nc)
+	# send.sh prints "typed commands" on stderr (cyan) for the corrector
+	local test_dir="$1"
+
+	(
+		cd "$test_dir" || exit 1
+		chmod +x ./send.sh 2>/dev/null
+		./send.sh
+	) | $NC_BIN $NC_ARGS "$HOST" "$PORT"
+}
+
+prompt_next() {
+	# Single-key prompt read from /dev/tty.
+	# Then we erase the prompt line (so it doesn't pollute the correction).
+	local suite="$1"
+	local name="$2"
+	local key
+
+	printf "[space]=next  [r]=replay  [k]=KO  [q]=quit "
+	IFS= read -r -n 1 key < /dev/tty
+	printf "\r\033[2K"  # clear the whole prompt line
+	echo
+
+	case "$key" in
+		' ')
+			return 0
+			;;
+		''|$'\n'|$'\r')
+			return 1
+			;;
+		r|R)
+			return 1
+			;;
+		k|K)
+			echo "$(date '+%F %T') KO   $suite/$name" >> "$ROOT_DIR/results.log"
+			return 0
+			;;
+		q|Q)
+			echo "$(date '+%F %T') QUIT $suite/$name" >> "$ROOT_DIR/results.log"
+			exit 0
+			;;
+		*)
+			return 1
+			;;
+	esac
+}
+
+# =========================
+# Run one test
+# =========================
+run_one() {
+	local test_dir="$1"
+	local suite="$2"
+	local name
+
+	name="$(basename "$test_dir")"
+
+	# Test banner
+	banner_line "TEST: $name"
+
+	# Contract check
+	if [ ! -f "$test_dir/send.sh" ] || [ ! -f "$test_dir/spec.txt" ]; then
+		printf "%bMissing send.sh or spec.txt%b\n" "$ERROR_COLOR" "$RESET"
+		return 1
+	fi
+
+	# Print spec (expected behavior)
+	print_spec_file "$test_dir/spec.txt"
+	echo
+
+	# Experience zone (delimited clearly)
+	banner_short "DEBUT TEST"
+	while true; do
+		run_experience "$test_dir"
+		if prompt_next "$suite" "$name"; then
+			break
+		fi
+	done
+	banner_short "FIN TEST"
+
+	return 0
+}
+
+# =========================
+# Run one suite
+# =========================
+run_suite() {
+	local suite="$1"
+	local suite_dir="$ROOT_DIR/$suite"
+	local tests
+
+	tests="$(list_tests "$suite_dir")"
+	if [ -z "$tests" ]; then
+		return 0
+	fi
+
+	# Suite banner + command usage line (once)
+	banner_center "SUITE: $suite"
+	if [ -f "$suite_dir/_cmd.txt" ]; then
+		cat "$suite_dir/_cmd.txt"
+	else
+		printf "%b(no _cmd.txt)%b\n" "$DIM" "$RESET"
+	fi
+	echo
+
+	for tdir in $tests; do
+		run_one "$tdir" "$suite"
+		echo
+	done
+	return 0
+}
+
+# =========================
+# Entry point
+# =========================
+usage() {
+	echo "Usage:"
+	echo "  $0 [SUITE] [N]"
+	echo ""
+	echo "Examples:"
+	echo "  $0              # run all suites"
+	echo "  $0 PASS         # run all tests in tests/PASS/"
+	echo "  $0 PASS 1       # run only tests/PASS/TEST01_*"
+	echo ""
+	echo "Env overrides:"
+	echo "  HOST=127.0.0.1 PORT=6667 PASS=irc NC_ARGS=\"-w 2\" $0 PASS"
+	exit 1
+}
+
+if [ $# -gt 2 ]; then
+	usage
+fi
+
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+# Global target banner once
+banner_center "Target: $HOST:$PORT (PASS=$PASS)"
+
+# No-arg: run all suites found at root
+if [ $# -eq 0 ]; then
+	suites="$(find "$ROOT_DIR" -maxdepth 1 -type d ! -path "$ROOT_DIR" -printf "%f\n" | sort)"
+	for s in $suites; do
+		# run_suite() will silently skip folders without TESTNN_*
+		run_suite "$s"
+	done
+	exit 0
+fi
+
+SUITE="$1"
+SUITE_DIR="$ROOT_DIR/$SUITE"
+
+if [ ! -d "$SUITE_DIR" ]; then
+	printf "%bUnknown suite:%b %s\n" "$ERROR_COLOR" "$RESET" "$SUITE"
+	echo "Available suites:"
+	find "$ROOT_DIR" -maxdepth 1 -type d ! -path "$ROOT_DIR" -printf "  - %f\n" | sort
+	exit 1
+fi
+
+# Suite + one test by number
+if [ $# -eq 2 ]; then
+	if ! is_number "$2"; then
+		usage
+	fi
+	tdir="$(pick_test_by_number "$SUITE_DIR" "$2")" || {
+		printf "%bTest not found:%b %s %s\n" "$ERROR_COLOR" "$RESET" "$SUITE" "$2"
+		exit 1
+	}
+	banner_center "SUITE: $SUITE"
+	if [ -f "$SUITE_DIR/_cmd.txt" ]; then
+		cat "$SUITE_DIR/_cmd.txt"
+		echo
+	fi
+	run_one "$tdir" "$SUITE"
+	exit 0
+fi
+
+# Suite all tests
+run_suite "$SUITE"
+
+===== FILE: tests/seed.sh =====
+#!/bin/bash
+
+# =========================
+# IRC seed client
+# BotanIrc
+# =========================
+#
+# This client:
+# - connects once
+# - registers cleanly
+# - creates a few channels
+# - sets simple modes
+# - stays connected (idle)
+#
+# Purpose:
+# - provide a stable environment for manual tests
+# - existing nick
+# - existing channels with known modes
+#
+# Stop with Ctrl+C
+
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-6667}"
+PASS="${PASS:-irc}"
+
+NC_BIN="${NC_BIN:-nc}"
+NC_ARGS="${NC_ARGS:--C}"
+
+NICK="BotanIrc"
+USER="botanirc 0 * :BotanIrc seed client"
+
+# Small pacing (not critical, just safe)
+SLEEP=0.2
+
+send() {
+	echo "$1"
+	sleep "$SLEEP"
+}
+
+(
+	# --- Registration ---
+	send "PASS $PASS"
+	send "NICK $NICK"
+	send "USER $USER"
+
+	# --- Public channel ---
+	send "JOIN #public"
+
+	# --- Invite-only channel ---
+	send "JOIN #invite"
+	send "MODE #invite +i"
+
+	# --- Keyed channel ---
+	send "JOIN #keyed"
+	send "MODE #keyed +k key123"
+
+	# --- Limited channel ---
+	send "JOIN #limited"
+	send "MODE #limited +l 2"
+
+	# --- Topic restricted channel ---
+	send "JOIN #topiclock"
+	send "MODE #topiclock +t"
+
+	# --- Idle forever ---
+	while true; do
+		sleep 60
+	done
+
+) | $NC_BIN $NC_ARGS "$HOST" "$PORT"
+

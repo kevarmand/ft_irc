@@ -1,0 +1,6 @@
+DESC:
+INVITE sans channel.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- connexion maintenue

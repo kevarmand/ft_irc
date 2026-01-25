@@ -1,0 +1,9 @@
+DESC:
+PRIVMSG vers un user existant (BotanIrc).
+
+EXPECT:
+- BotanIrc reçoit le message
+- pas d'erreur côté émetteur
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté)

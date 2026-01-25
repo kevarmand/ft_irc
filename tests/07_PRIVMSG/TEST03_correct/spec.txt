@@ -1,7 +1,0 @@
-DESC:
-Commande USER correcte dans une séquence d'enregistrement valide.
-
-EXPECT:
-- aucune erreur liée à USER
-- enregistrement réussi (001)
-- connexion maintenue

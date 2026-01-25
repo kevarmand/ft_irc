@@ -1,5 +1,6 @@
 #include "Server.hpp"
 #include <unistd.h>
+#include <fcntl.h>
 
 bool	stopRequested();
 
@@ -53,12 +54,18 @@ Server::~Server() {
 	}
 	_clients.clear();
 	_channels.clear();
+	if (_fdIdle >= 0)
+		::close(_fdIdle);
 }
 
 void Server::run() {
 	fd_set readFds;
 	fd_set writeFds;
 
+	//bloque un fd pour le cas accept
+	_fdIdle = ::open("/dev/null", O_RDONLY); //verifier les erruer
+	if (_fdIdle < 0)
+		throw std::runtime_error("open(/dev/null) failed");
 	while (!stopRequested()) {
 		setSelect(readFds, writeFds);
 		if (!stopRequested())

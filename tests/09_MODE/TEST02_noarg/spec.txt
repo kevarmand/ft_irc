@@ -1,0 +1,7 @@
+DESC:
+MODE sans paramètre.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- mention de "MODE"
+- connexion maintenue

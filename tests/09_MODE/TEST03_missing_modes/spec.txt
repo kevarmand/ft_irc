@@ -1,0 +1,7 @@
+DESC:
+MODE avec channel mais sans modes.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) (ou équivalent)
+- mention de "MODE"
+- connexion maintenue

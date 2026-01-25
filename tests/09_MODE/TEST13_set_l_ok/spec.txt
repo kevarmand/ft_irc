@@ -1,0 +1,6 @@
+DESC:
+MODE +l avec limit, puis -l.
+
+EXPECT:
+- pas d’erreur
+- connexion maintenue

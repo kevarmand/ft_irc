@@ -1,0 +1,5 @@
+DESC:
+PRIVMSG avec une cible mais sans texte.
+
+EXPECT:
+- 412 (ERR_NOTEXTTOSEND)

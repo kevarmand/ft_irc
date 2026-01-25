@@ -1,0 +1,6 @@
+DESC:
+MODE +t sur un channel créé par le client.
+
+EXPECT:
+- pas d’erreur
+- connexion maintenue

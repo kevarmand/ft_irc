@@ -1,0 +1,9 @@
+JOIN <channel> [<key>]
+
+Cette suite sert surtout à VALIDER les modes via JOIN:
+- +i  -> 473 (invite-only)
+- +k  -> 475 (bad channel key)
+- +l  -> 471 (channel is full)
+
+NOTE:
+- +t ne se valide pas via JOIN (ça impacte TOPIC). Les tests TOPIC couvrent +t.

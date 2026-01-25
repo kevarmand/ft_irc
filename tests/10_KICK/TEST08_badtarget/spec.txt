@@ -1,0 +1,6 @@
+DESC:
+KICK avec un nickname inexistant.
+
+EXPECT:
+- 401 (ERR_NOSUCHNICK) (ou équivalent)
+- connexion maintenue

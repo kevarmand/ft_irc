@@ -1,8 +1,0 @@
-DESC:
-Commande USER correcte mais avec des arguments supplémentaires avant le trailing.
-
-EXPECT:
-- aucune erreur liée à USER
-- les arguments en trop sont ignorés
-- enregistrement réussi (001)
-- connexion maintenue

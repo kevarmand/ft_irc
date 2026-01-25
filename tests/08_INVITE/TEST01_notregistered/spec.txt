@@ -1,0 +1,7 @@
+DESC:
+INVITE envoyé avant enregistrement.
+
+EXPECT:
+- 451 (ERR_NOTREGISTERED)
+- mention de "INVITE"
+- connexion maintenue

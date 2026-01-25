@@ -1,0 +1,6 @@
+DESC:
+INVITE vers un nickname inexistant.
+
+EXPECT:
+- 401 (ERR_NOSUCHNICK)
+- connexion maintenue

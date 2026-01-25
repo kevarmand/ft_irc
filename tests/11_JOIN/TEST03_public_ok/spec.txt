@@ -1,0 +1,9 @@
+DESC:
+JOIN OK sur un channel existant (#public).
+
+EXPECT:
+- pas d’erreur liée au JOIN
+- connexion maintenue (PING répond)
+
+NOTE:
+- précondition: seed.sh lancé (#public existe)

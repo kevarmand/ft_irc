@@ -1,0 +1,7 @@
+DESC:
+KICK avec channel mais sans user.
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS)
+- mention de "KICK"
+- connexion maintenue

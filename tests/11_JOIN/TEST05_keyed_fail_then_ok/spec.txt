@@ -1,0 +1,11 @@
+DESC:
+Validation mode +k via JOIN: sans key, mauvaise key, bonne key.
+
+EXPECT:
+- JOIN sans key -> 475 (ERR_BADCHANNELKEY)
+- JOIN mauvaise key -> 475 (ERR_BADCHANNELKEY)
+- JOIN bonne key -> OK
+- connexion maintenue (PING répond)
+
+NOTE:
+- précondition: seed.sh lancé (#keyed existe et est en +k key123)

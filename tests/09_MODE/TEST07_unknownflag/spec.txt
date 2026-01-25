@@ -1,0 +1,6 @@
+DESC:
+MODE avec un flag inconnu (hors itlko).
+
+EXPECT:
+- 472 (ERR_UNKNOWNMODE) (ou équivalent)
+- connexion maintenue

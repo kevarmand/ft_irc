@@ -1,0 +1,10 @@
+DESC:
+Robustesse: JOIN deux fois sur le même channel.
+
+EXPECT:
+- premier JOIN: OK
+- second JOIN: ignoré ou reply (selon implémentation) mais pas de crash
+- connexion maintenue (PING répond)
+
+NOTE:
+- précondition: seed.sh lancé (#public existe)

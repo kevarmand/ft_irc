@@ -1,0 +1,6 @@
+DESC:
+INVITE d’un utilisateur déjà présent sur le channel.
+
+EXPECT:
+- 443 (ERR_USERONCHANNEL)
+- connexion maintenue

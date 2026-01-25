@@ -1,0 +1,6 @@
+DESC:
+INVITE sur un channel existant sans être membre.
+
+EXPECT:
+- 442 (ERR_NOTONCHANNEL)
+- connexion maintenue

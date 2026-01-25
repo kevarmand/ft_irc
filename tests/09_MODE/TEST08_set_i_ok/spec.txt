@@ -1,0 +1,9 @@
+DESC:
+MODE +i sur un channel créé par le client.
+
+EXPECT:
+- pas d’erreur (pas de 48x)
+- connexion maintenue
+
+NOTE:
+- on ne vérifie pas ici l’effet du mode (ce sera testé via JOIN)

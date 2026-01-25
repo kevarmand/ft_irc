@@ -1,0 +1,9 @@
+DESC:
+PRIVMSG vers un channel en étant membre.
+
+EXPECT:
+- BotanIrc reçoit le message (broadcast)
+- l'émetteur ne reçoit pas son propre message
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc dans #public)

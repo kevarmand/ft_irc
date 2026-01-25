@@ -1,6 +1,5 @@
 DESC:
-Commande USER sans aucun paramètre.
+PRIVMSG sans paramètres.
 
 EXPECT:
-- 461 (ERR_NEEDMOREPARAMS)
-- connexion maintenue
+- 411 (ERR_NORECIPIENT)

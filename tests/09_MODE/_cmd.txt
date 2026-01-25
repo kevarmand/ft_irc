@@ -1,0 +1,2 @@
+MODE <channel> <modes> [params]
+(modes testés ici: i t l k o)

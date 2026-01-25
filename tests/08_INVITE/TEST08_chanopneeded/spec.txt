@@ -1,0 +1,6 @@
+DESC:
+INVITE sur channel +i sans être opérateur.
+
+EXPECT:
+- 482 (ERR_CHANOPRIVSNEEDED)
+- connexion maintenue

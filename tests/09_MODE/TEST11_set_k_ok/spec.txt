@@ -1,0 +1,9 @@
+DESC:
+MODE +k avec key, puis -k.
+
+EXPECT:
+- pas d’erreur
+- connexion maintenue
+
+NOTE:
+- on ne vérifie pas ici l’effet (JOIN testera le vrai comportement)

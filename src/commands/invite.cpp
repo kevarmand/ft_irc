@@ -49,7 +49,7 @@ e_cmd_status	Server::handleInvite(Client &client,
 		return CMD_OK;
 	}
 
-	// 482 : si +i, seul un op peut inviter (comme ton code)
+	// 482 : si +i, seul un op peut inviter
 	if (chan->getInviteOnly() && !chan->isOperator(client)) {
 		irc::errChanOpPrivsNeeded(client, chan->getName());
 		return CMD_OK;

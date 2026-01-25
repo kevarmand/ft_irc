@@ -1,0 +1,6 @@
+DESC:
+MODE +l sans paramètre (limit manquante).
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) (ou équivalent)
+- connexion maintenue

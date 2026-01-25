@@ -1,0 +1,7 @@
+DESC:
+Cas OK: INVITE valide.
+
+EXPECT:
+- 341 (RPL_INVITING) si implémenté
+- aucune erreur
+- logs serveur montrent l INVITE envoyé

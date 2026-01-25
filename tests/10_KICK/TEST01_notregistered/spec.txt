@@ -1,0 +1,7 @@
+DESC:
+KICK envoyé avant enregistrement.
+
+EXPECT:
+- 451 (ERR_NOTREGISTERED) (ou équivalent)
+- mention de "KICK"
+- connexion maintenue

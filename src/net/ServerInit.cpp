@@ -28,7 +28,8 @@ int Server::setNonBlocking(int fd) {
 }
 
 int Server::setSocket() {
-	// socket tuyau communication entre le programme et le réseau. Fichier dans lequel on peut lire (recv) et écrire (send). AF_INET : adress family(AF), ici internet(INET). AF_INET = IPv4 donc adresse du style 127.0.0.1, ports de 0 à 65535. SOCK_STREAM : type de socket. Ici stream (flux continu) pour connexion avec données dans l'ordre. 0 : protocole par défaut. Avec AF_INET et SOCKSTREAM c'est automatiquement TCP
+	// socket tuyau communication entre le programme et le réseau.
+	// Fichier dans lequel on peut lire (recv) et écrire (send). AF_INET : adress family(AF), ici internet(INET). AF_INET = IPv4 donc adresse du style 127.0.0.1, ports de 0 à 65535. SOCK_STREAM : type de socket. Ici stream (flux continu) pour connexion avec données dans l'ordre. 0 : protocole par défaut. Avec AF_INET et SOCKSTREAM c'est automatiquement TCP
 	const int listenSocket = ::socket(AF_INET, SOCK_STREAM, 0);
 	if (listenSocket < 0)
 		throw std::runtime_error("socket() failed");

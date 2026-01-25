@@ -1,0 +1,8 @@
+DESC:
+Regroupement erreurs JOIN: pas d’args, mauvais masque, channel inexistant.
+
+EXPECT:
+- JOIN sans args -> 461 (ERR_NEEDMOREPARAMS)
+- JOIN "public" (sans #) -> erreur (403/479 selon implémentation)
+- JOIN #doesnotexist -> 403 (ERR_NOSUCHCHANNEL) OU création automatique
+- connexion maintenue

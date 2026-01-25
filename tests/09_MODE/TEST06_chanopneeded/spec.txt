@@ -1,0 +1,9 @@
+DESC:
+MODE change sur un channel existant où on est membre mais pas opérateur.
+
+EXPECT:
+- 482 (ERR_CHANOPRIVSNEEDED)
+- connexion maintenue
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc a créé #public, donc le test n’est pas op)

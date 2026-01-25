@@ -1,0 +1,9 @@
+DESC:
+MODE +o/-o (sur soi-même) sur un channel créé par le client.
+
+EXPECT:
+- pas d’erreur
+- connexion maintenue
+
+NOTE:
+- on ne vérifie pas ici les privilèges effectifs (les tests JOIN/KICK couvriront les effets)

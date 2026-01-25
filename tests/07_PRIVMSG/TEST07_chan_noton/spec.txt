@@ -1,0 +1,8 @@
+DESC:
+PRIVMSG vers un channel sans être membre.
+
+EXPECT:
+- 404 (ERR_CANNOTSENDTOCHAN)
+
+NOTE:
+- précondition utile: seed.sh lancé (#public existe)

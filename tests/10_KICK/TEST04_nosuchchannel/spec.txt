@@ -1,0 +1,6 @@
+DESC:
+KICK sur un channel inexistant.
+
+EXPECT:
+- 403 (ERR_NOSUCHCHANNEL)
+- connexion maintenue

@@ -1,0 +1,9 @@
+DESC:
+Validation mode +i via JOIN: tenter de rejoindre #invite sans invitation.
+
+EXPECT:
+- 473 (ERR_INVITEONLYCHAN)
+- connexion maintenue (PING répond)
+
+NOTE:
+- précondition: seed.sh lancé (#invite existe et est en +i)

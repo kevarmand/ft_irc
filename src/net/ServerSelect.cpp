@@ -15,10 +15,10 @@
 // un serveur réseau gère plusieurs connexions en même temps grâce à select() (ou poll(), kqueue() ou epoll()). select() suffit pour un petit server local
 
 void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
-	FD_ZERO(&readFds); // on vide l'ensemble pour le reremplir à chaque boucle : select modifie le set. Donc on doit le reinitialiser à chaque fois
+	FD_ZERO(&readFds); 												// on vide l'ensemble pour le reremplir à chaque boucle : select modifie le set. Donc on doit le reinitialiser à chaque fois
 	FD_ZERO(&writeFds);
-	FD_SET(_listenSocket, &readFds); // on ajoute le socket server : quand select() indique que listenSocket est prêt en lecture c'est qu'un nouveau client essaie de se co sur ce socket server.
-	int fdMax = _listenSocket; // on doit avoir le fd max pour select()
+	FD_SET(_listenSocket, &readFds);								// on ajoute le socket server : quand select() indique que listenSocket est prêt en lecture c'est qu'un nouveau client essaie de se co sur ce socket server.
+	int fdMax = _listenSocket; 										// on doit avoir le fd max pour select()
 
 	for (size_t i = 0; i < _clients.size(); ++i) {
 		if (_clients[i].isBot())

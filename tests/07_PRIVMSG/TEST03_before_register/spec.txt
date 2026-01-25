@@ -1,0 +1,9 @@
+DESC:
+PRIVMSG envoyé sans être enregistré.
+
+EXPECT:
+- 451 (ERR_NOTREGISTERED)
+- le serveur reste stable (PING répond)
+
+NOTE:
+- précondition utile: seed.sh lancé (BotanIrc connecté)

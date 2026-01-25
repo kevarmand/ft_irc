@@ -1,0 +1,9 @@
+DESC:
+KICK d’un user qui n’est pas dans le channel.
+
+EXPECT:
+- 441 (ERR_USERNOTINCHANNEL)
+- connexion maintenue
+
+NOTE:
+- target = BotanIrc (seed) qui n’est pas dans #kick_sandbox_07

@@ -1,0 +1,6 @@
+DESC:
+MODE +k sans paramètre (key manquante).
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) (ou message équivalent)
+- connexion maintenue

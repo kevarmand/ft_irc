@@ -1,0 +1,6 @@
+DESC:
+INVITE vers un channel inexistant.
+
+EXPECT:
+- 403 (ERR_NOSUCHCHANNEL)
+- connexion maintenue

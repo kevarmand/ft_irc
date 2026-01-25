@@ -1,0 +1,6 @@
+DESC:
+MODE +o sans nickname (param manquant).
+
+EXPECT:
+- 461 (ERR_NEEDMOREPARAMS) (ou équivalent)
+- connexion maintenue

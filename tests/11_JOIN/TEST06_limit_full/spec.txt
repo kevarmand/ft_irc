@@ -1,0 +1,12 @@
+DESC:
+Validation mode +l via JOIN: tenter de rejoindre un channel full.
+
+EXPECT:
+- 471 (ERR_CHANNELISFULL)
+- connexion maintenue (PING répond)
+
+NOTE IMPORTANT:
+- Pour que ce test marche en AUTO avec un seul client, #limited doit être FULL avant le JOIN.
+- Le plus simple: dans seed.sh, mets #limited en +l 1 (au lieu de +l 2).
+  BotanIrc seul remplit le channel => JOIN -> 471.
+- précondition: seed.sh lancé (#limited existe et est en +l 1)

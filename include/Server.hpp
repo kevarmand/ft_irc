@@ -34,6 +34,7 @@ class Server
 		//attributs
 		int 					_port;
 		std::string 			_password;
+		int						_fdIdle;
 		int						_listenSocket;
 		std::vector<Client>		_clients;
 		std::vector<Channel>	_channels;
