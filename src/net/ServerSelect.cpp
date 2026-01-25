@@ -11,7 +11,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <cerrno>
-
+#include <iostream>
 // un serveur réseau gère plusieurs connexions en même temps grâce à select() (ou poll(), kqueue() ou epoll()). select() suffit pour un petit server local
 
 void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
@@ -24,6 +24,10 @@ void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
 		if (_clients[i].isBot())
 			continue;
 		const int fd = _clients[i].getSocket();
+		if (fd < 0 || fd >= FD_SETSIZE) {
+			std::cout <<fd << " invalid fd for client " << _clients[i].getClientId() << std::endl;
+			continue;
+		}
 		FD_SET(fd, &readFds);
 
 		// write set: seulement si tu as du output en attente

@@ -1,6 +1,7 @@
 #include "Server.hpp"
+#include "log.hpp"
 #include <unistd.h>
-#include <fcntl.h>
+#include <sys/socket.h>
 
 bool	stopRequested();
 
@@ -63,9 +64,9 @@ void Server::run() {
 	fd_set writeFds;
 
 	//bloque un fd pour le cas accept
-	_fdIdle = ::open("/dev/null", O_RDONLY); //verifier les erruer
+	_fdIdle = ::socket(AF_INET, SOCK_STREAM, 0);
 	if (_fdIdle < 0)
-		throw std::runtime_error("open(/dev/null) failed");
+		throw std::runtime_error("failed to create idle fd socket");
 	while (!stopRequested()) {
 		setSelect(readFds, writeFds);
 		if (!stopRequested())
@@ -110,6 +111,7 @@ void Server::removeClient(Client &client) {
 		if (&(*it) == &client) {
 			if (fd >= 0)
 				::close(fd);
+			log::clientRemoved(client, "Connection closed");
 			_clients.erase(it);
 			break;
 		}

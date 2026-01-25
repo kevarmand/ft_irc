@@ -15,7 +15,7 @@ PASS="irc"
 NC_BIN="nc"
 NC_ARGS="-C"
 
-HOLD=30
+HOLD=5
 STEP_DELAY=0.001
 
 spawn_one() {
