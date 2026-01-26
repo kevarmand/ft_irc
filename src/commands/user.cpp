@@ -2,6 +2,7 @@
 #include "ircReplies.hpp"
 #include "Client.hpp"
 #include "Server.hpp"
+#include "log.hpp"
 
 /***
  * Retour possible :
@@ -23,8 +24,10 @@ e_cmd_status	Server::handleUser(Client &client, const std::vector<std::string> &
 
 	// OK
 	client.setUsername(args[1]);
-	if (client.tryRegisterIfReady())
+	if (client.tryRegisterIfReady()) {
+		log::stateRegistered(client);
 		irc::rplWelcome(client);
+	}
 	return CMD_OK;
 }
 //Petit completment pour USER on va ignorer les parametres hostname, servername et realname

@@ -1,8 +1,10 @@
 #include "Server.hpp"
+#include "log.hpp"
 #include <cerrno>
 #include <sys/socket.h>
 
 void Server::recvReadyClients(fd_set & readFds) {
+	log::bannerRecvBegin();
 	for (size_t i = 0; i < _clients.size(); ++i) {
 		Client &client = _clients[i];
 		if (client.isBot())
@@ -13,6 +15,7 @@ void Server::recvReadyClients(fd_set & readFds) {
 			char buffer[4096];
 			ssize_t bytesRead = recv(client.getSocket(), buffer, sizeof(buffer), 0);
 			if (bytesRead > 0) {
+				log::recvChunk(client, buffer, (size_t)bytesRead);
 				client.appendIn(buffer, (size_t)bytesRead);
 			}
 			else if (bytesRead == 0) {
@@ -20,10 +23,10 @@ void Server::recvReadyClients(fd_set & readFds) {
 			}
 			else {
 				if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
-					return;
+					continue;
 				dropClient(client, "Recv error");
 			}
-
 		}
 	}
+	log::bannerRecvEnd();
 }

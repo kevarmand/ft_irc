@@ -57,6 +57,7 @@ Server::~Server() {
 	_channels.clear();
 	if (_fdIdle >= 0)
 		::close(_fdIdle);
+	log::sockClose(_listenSocket, "server shutdown");
 }
 
 void Server::run() {
@@ -111,7 +112,6 @@ void Server::removeClient(Client &client) {
 		if (&(*it) == &client) {
 			if (fd >= 0)
 				::close(fd);
-			log::clientRemoved(client, "Connection closed");
 			_clients.erase(it);
 			break;
 		}

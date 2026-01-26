@@ -4,7 +4,7 @@
 #include "Channel.hpp"
 #include "Server.hpp"
 #include "protocolHelper.hpp"
-
+#include "log.hpp"
 
 
 /* retour possible :
@@ -53,7 +53,7 @@ e_cmd_status	Server::handleKick(Client &client, const std::vector<std::string> &
 	}
 	const std::string reason = (args.size() >= 4) ? args[3] : "";
 	broadcastKick(*chan, client, args[2], reason);
-
+	log::kicked(client, args[2], chan->getName(), reason);
 	chan->removeMember(*target);
 	if (chan->isRemovable())
 		this->removeChannel(chan);

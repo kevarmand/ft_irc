@@ -1,6 +1,7 @@
 #include "ircReplies.hpp"
 #include "Client.hpp"
 #include "Channel.hpp"
+#include "log.hpp"
 #include "Server.hpp"
 #include "dispatcher.hpp"
 #include <vector>
@@ -40,6 +41,7 @@ e_cmd_status	Server::handlePart(Client &client, const std::vector<std::string> &
 
 	const std::string reason = partReasonOrEmpty(args);
 	broadcastPart(*chan, client, reason);
+	log::parted(client, chan->getName(), reason);
 	chan->removeMember(client);
 	if (chan->isRemovable())
 		removeChannel(chan);

@@ -1,6 +1,6 @@
 #include "Server.hpp"
 #include <unistd.h>
-
+#include "log.hpp"
 
 /*
 ** =========================
@@ -11,6 +11,7 @@
 //cree un chan, detruiteur le chan
 Channel&	Server::createChannel(const std::string &name) {
 	_channels.push_back(Channel(name));
+	log::channelCreated(name);
 	return _channels.back();
 }
 
@@ -19,6 +20,8 @@ void	Server::removeChannel(Channel *chan) {
 
 	while (it != _channels.end()) {
 		if (&(*it) == chan) {
+			const std::string chanName = chan->getName();
+			log::channelDestroyed(chanName);
 			_channels.erase(it);
 			return;
 		}
@@ -31,6 +34,7 @@ void Server::dropClient(Client &client, const std::string &reason) {
 		return;
 	if (client.isToDelete())
 		return;
+	log::clientRemoved(client, reason);
 	broadcastQuitShared(client, reason);
 	client.markToDelete();
 }

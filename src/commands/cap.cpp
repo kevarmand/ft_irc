@@ -2,6 +2,7 @@
 #include "ircReplies.hpp"
 #include "Client.hpp"
 #include "Server.hpp"
+#include "log.hpp"
 
 static std::string joinCapsFromArgs(const std::vector<std::string>& args)
 {
@@ -41,8 +42,10 @@ e_cmd_status	Server::handleCap(Client &client, const std::vector<std::string> &a
 	if (args[1] == "END") {
 		if (!client.getRegisteredStatus()) {
 			client.endCapNegotiation();
-			if (client.tryRegisterIfReady())
+			if (client.tryRegisterIfReady()) {
+				log::stateRegistered(client);
 				irc::rplWelcome(client);
+			}
 		}
 		return CMD_OK;
 	}

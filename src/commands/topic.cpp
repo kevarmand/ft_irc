@@ -2,6 +2,7 @@
 #include "ircReplies.hpp"
 #include "Client.hpp"
 #include "Server.hpp"
+#include "log.hpp"
 #include "protocolHelper.hpp"
 
 /***
@@ -67,6 +68,10 @@ e_cmd_status	Server::handleTopic(Client &client, const std::vector<std::string> 
 	// Changement du topic
 	const std::string& newTopic = args[2];
 	chan->setTopic(newTopic);
+	if (newTopic.empty())
+		log::topicCleared(client, chan->getName());
+	else
+		log::topicSet(client, chan->getName(), newTopic);
 	broadcastTopic(*chan, client, newTopic);
 	return CMD_OK;
 }

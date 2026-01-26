@@ -12,6 +12,7 @@
 #include <arpa/inet.h>
 #include <cerrno>
 #include <iostream>
+#include "log.hpp"
 // un serveur réseau gère plusieurs connexions en même temps grâce à select() (ou poll(), kqueue() ou epoll()). select() suffit pour un petit server local
 
 void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
@@ -42,4 +43,5 @@ void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
 			return;
 		throw std::runtime_error("select() failed");
 	}
+	log::bannerLoop();
 }

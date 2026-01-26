@@ -4,6 +4,7 @@
 #include <sys/socket.h> // socket, setsockopt
 #include <netinet/in.h> // SOL_SOCKET, SO_REUSEADDR
 #include <fcntl.h>      // fcntl
+#include "log.hpp"
 
 // //Legacy code to set non blocking socket :: Le sujet impose d'utiliser fcntl(fd, F_SETFL, O_NONBLOCK); sans aucun autre falg
 // int setNonBlocking(int fd)
@@ -33,7 +34,7 @@ int Server::setSocket() {
 	const int listenSocket = ::socket(AF_INET, SOCK_STREAM, 0);
 	if (listenSocket < 0)
 		throw std::runtime_error("socket() failed");
-
+	log::sockOpen(listenSocket);
 	int opt = 1; // 1 : activer l'option, 0 désactiver l'option
 	// réutiliser le port directement après avoir arrêté le serveur, relancé direct ou crash
 	if (::setsockopt(listenSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0) {	// int setsockopt(int socket, int level, int option_name, const void *option_value, socklen_t option_len);
@@ -44,6 +45,7 @@ int Server::setSocket() {
 		::close(listenSocket);
 		throw std::runtime_error("setNonBlocking(listenSocket) failed");
 	}
+
 	return listenSocket;
 }
 

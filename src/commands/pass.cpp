@@ -2,6 +2,7 @@
 #include "ircReplies.hpp"
 #include "Client.hpp"
 #include "Server.hpp"
+#include "log.hpp"
 
 /***
  * Retours possibles :
@@ -30,7 +31,9 @@ e_cmd_status	Server::handlePass(Client &client, const std::vector<std::string> &
 
 	// OK -> authenticated + tentative register si tout est prêt
 	client.setAuthenticated();
-	if (client.tryRegisterIfReady())
+	if (client.tryRegisterIfReady()) {
 		irc::rplWelcome(client);
+		log::stateRegistered(client);
+	}
 	return CMD_OK;
 }

@@ -4,7 +4,7 @@
 #include "Server.hpp"
 #include "ircReplies.hpp"
 #include "protocolHelper.hpp"
-
+#include "log.hpp"
 
 #include <string>
 #include <vector>
@@ -130,6 +130,7 @@ e_cmd_status	Server::handleJoin(Client &client, const std::vector<std::string> &
 
 		finalizeNewChannel(created, client, args);
 		broadcastJoin(created, client);
+		log::joined(client, created.getName());
 		sendTopicAndNames(*this, client, created);
 		return CMD_OK;
 	}
@@ -139,6 +140,7 @@ e_cmd_status	Server::handleJoin(Client &client, const std::vector<std::string> &
 
 	chan->addMember(client);
 	broadcastJoin(*chan, client);
+	log::joined(client, chan->getName());
 	sendTopicAndNames(*this, client, *chan);
 	return CMD_OK;
 }

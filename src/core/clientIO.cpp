@@ -39,6 +39,7 @@ bool Server::processClientLines(Client &client)  {
 
 void Server::processClientsCommands() {
 	size_t i = 0;
+	log::bannerProcessBegin();
 	while (i < _clients.size()) {
 		Client &client = _clients[i];
 		if (client.isBot()) {
@@ -52,4 +53,5 @@ void Server::processClientsCommands() {
 		this->processClientLines(client);
 		++i;
 	}
+	log::bannerProcessEnd();
 }

@@ -2,6 +2,7 @@
 #include "ircReplies.hpp"
 #include "Server.hpp"
 #include "Client.hpp"
+#include "log.hpp"
 #include "protocolHelper.hpp"
 
 bool Server::nickAlreadyInUse(const std::string &nickname, const Client *except) const {
@@ -44,11 +45,15 @@ e_cmd_status	Server::handleNick(Client &client, const std::vector<std::string> &
 	}
 
 	// OK
+	const std::string oldNick = client.getNickname();
 	client.setNickname(nickname);
+	log::nickChanged(client, oldNick, nickname);
 
 	// tentative register si tout est prêt
-	if (client.tryRegisterIfReady())
+	if (client.tryRegisterIfReady()) {
+		log::stateRegistered(client);
 		irc::rplWelcome(client);
+	}
 
 	return CMD_OK;
 }

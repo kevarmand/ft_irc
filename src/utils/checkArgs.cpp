@@ -1,14 +1,19 @@
 #include "checkArgs.hpp"
 #include "log.hpp"
+#include <cstdlib>
+#include <iostream>
+#include <sstream>
 
-int setPort(std::string const & portStr) {
+int	setPort(const std::string& portStr)
+{
 	int port;
-	std::stringstream portStream(portStr);
-	portStream >> port;
-	if (portStream.fail() || !portStream.eof()) {
-		std::cerr << "Invalid port" << std::endl;
+	std::stringstream ss(portStr);
+
+	ss >> port;
+	if (ss.fail() || !ss.eof())
 		return -1;
-	}
+	if (port < 1 || port > 65535)
+		return -1;
 	return port;
 }
 
@@ -17,31 +22,27 @@ static void	printUsage(const char *prog)
 	std::cerr << "Usage: " << prog << " <port> <password> [options]\n";
 	std::cerr << "Options:\n";
 	std::cerr << "  --no-color          Disable ANSI colors\n";
-	std::cerr << "  --logs              Enable human logs (IN/OUT)\n";
-	std::cerr << "  --logs=full         Enable human + network logs (IN/OUT + RECV/SEND)\n";
-	std::cerr << "  --human             Enable human logs (IN/OUT)\n";
-	std::cerr << "  --network           Enable network logs (RECV/SEND chunks)\n";
+	std::cerr << "  --time              Show timestamps\n";
+	std::cerr << "  --logs              Enable human logs (=> IN / <= OUT)\n";
+	std::cerr << "  --logs=full         Enable human + network + internal logs\n";
+	std::cerr << "  --human             Enable human logs (=> IN / <= OUT)\n";
+	std::cerr << "  --network           Enable network logs (SEND/RECV chunks)\n";
 	std::cerr << "  --internal          Enable internal event logs (JOIN/PART/etc)\n";
-	std::cerr << "  --snapshot          Enable periodic snapshot (default 30s)\n";
-	std::cerr << "  --snapshot=<sec>    Enable snapshot with custom interval\n";
 }
 
-static bool	startsWith(const std::string& s, const std::string& prefix)
+static bool	isOption(const std::string& opt, const char* a)
 {
-	if (s.size() < prefix.size())
-		return false;
-	return (s.compare(0, prefix.size(), prefix) == 0);
+	return opt == a;
 }
 
 bool	check_args(int argc, char **argv, std::string& password, int *port)
 {
-	bool		enableColors;
-	int			flags;
-	int			p;
+	bool enableColors;
+	int flags;
+	int p;
 
 	if (!port)
 		return false;
-
 	if (argc < 3)
 	{
 		printUsage(argv[0]);
@@ -66,52 +67,20 @@ bool	check_args(int argc, char **argv, std::string& password, int *port)
 	{
 		const std::string opt(argv[i]);
 
-		if (opt == "--no-color")
+		if (isOption(opt, "--no-color"))
 			enableColors = false;
-		else if (opt == "--logs")
+		else if (isOption(opt, "--time"))
+			flags |= log::LOG_TIME;
+		else if (isOption(opt, "--logs"))
 			flags |= log::LOG_HUMAN;
-		else if (opt == "--logs=full")
-			flags |= (log::LOG_HUMAN | log::LOG_NETWORK);
-		else if (opt == "--human" || opt == "-h")
+		else if (isOption(opt, "--logs=full"))
+			flags |= (log::LOG_HUMAN | log::LOG_NETWORK | log::LOG_INTERNAL | log::LOG_TIME);
+		else if (isOption(opt, "--human") || isOption(opt, "-h"))
 			flags |= log::LOG_HUMAN;
-		else if (opt == "--network")
+		else if (isOption(opt, "--network"))
 			flags |= log::LOG_NETWORK;
-		else if (opt == "--internal")
+		else if (isOption(opt, "--internal"))
 			flags |= log::LOG_INTERNAL;
-		else if (opt == "--snapshot")
-			flags |= log::LOG_SNAPSHOT;
-		else if (startsWith(opt, "--snapshot="))
-		{
-			const std::string val = opt.substr(std::string("--snapshot=").size());
-			int sec = 0;
-
-			if (val.empty())
-			{
-				std::cerr << "Invalid option: " << opt << std::endl;
-				printUsage(argv[0]);
-				return false;
-			}
-			for (size_t k = 0; k < val.size(); ++k)
-			{
-				if (val[k] < '0' || val[k] > '9')
-				{
-					std::cerr << "Invalid snapshot interval: " << val << std::endl;
-					printUsage(argv[0]);
-					return false;
-				}
-				sec = sec * 10 + (val[k] - '0');
-				if (sec > 3600)
-					break;
-			}
-			if (sec < 1)
-			{
-				std::cerr << "Invalid snapshot interval: " << val << std::endl;
-				printUsage(argv[0]);
-				return false;
-			}
-			flags |= log::LOG_SNAPSHOT;
-			log::setSnapshotIntervalSeconds(sec);
-		}
 		else
 		{
 			std::cerr << "Unknown option: " << opt << std::endl;

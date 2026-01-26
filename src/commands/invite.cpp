@@ -5,6 +5,7 @@
 #include "ircReplies.hpp"
 #include <string>
 #include <vector>
+#include "log.hpp"
 
 /***
  * Retour possible :
@@ -65,6 +66,7 @@ e_cmd_status	Server::handleInvite(Client &client,
 	chan->addGuest(*target);
 	irc::msgInviteUser(client, *target, chanName);
 	irc::rplInviting(client, targetNick, chanName);
+	log::invited(client, targetNick, chanName);
 	return CMD_OK;
 }
 
