@@ -74,7 +74,7 @@ bool	check_args(int argc, char **argv, std::string& password, int *port)
 		else if (isOption(opt, "--logs"))
 			flags |= log::LOG_HUMAN;
 		else if (isOption(opt, "--logs=full"))
-			flags |= (log::LOG_HUMAN | log::LOG_NETWORK | log::LOG_INTERNAL | log::LOG_TIME);
+			flags |= (log::LOG_HUMAN | log::LOG_NETWORK | log::LOG_INTERNAL | log::LOG_TIME | log::LOG_HEXDUMP);
 		else if (isOption(opt, "--human") || isOption(opt, "-h"))
 			flags |= log::LOG_HUMAN;
 		else if (isOption(opt, "--network"))

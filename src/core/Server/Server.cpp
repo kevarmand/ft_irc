@@ -70,6 +70,7 @@ void Server::run() {
 		throw std::runtime_error("failed to create idle fd socket");
 	while (!stopRequested()) {
 		setSelect(readFds, writeFds);
+		log::printServerStatus(this);
 		if (!stopRequested())
 			setNewClient(readFds);
 		if (!stopRequested())

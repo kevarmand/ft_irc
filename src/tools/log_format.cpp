@@ -5,6 +5,8 @@
 #include <sstream>
 #include <string>
 #include <sys/time.h>
+#include <cctype>
+#include <iomanip>
 
 namespace log {
 
@@ -90,6 +92,67 @@ namespace log {
 		return visibleLine(std::string(buf, (size_t)len));
 	}
 
+
+	/*
+	** ============================================================================
+	** Hex dump (raw bytes)
+	** ============================================================================
+	*/
+
+	std::string hexDump(const std::string& data, size_t maxBytes)
+	{
+		std::ostringstream oss;
+		size_t n;
+		size_t i;
+
+		n = data.size();
+		if (n > maxBytes)
+			n = maxBytes;
+
+		oss << std::hex << std::setfill('0');
+
+		i = 0;
+		while (i < n) {
+			size_t j;
+			size_t line;
+
+			line = n - i;
+			if (line > 16)
+				line = 16;
+
+			oss << std::setw(4) << i << "  ";
+
+			j = 0;
+			while (j < 16) {
+				if (j < line)
+					oss << std::setw(2) << (unsigned int)(unsigned char)data[i + j] << " ";
+				else
+					oss << "   ";
+				if (j == 7)
+					oss << " ";
+				++j;
+			}
+
+			oss << " |";
+			j = 0;
+			while (j < line) {
+				unsigned char c;
+
+				c = (unsigned char)data[i + j];
+				if (std::isprint(c))
+					oss << (char)c;
+				else
+					oss << ".";
+				++j;
+			}
+			oss << "|";
+			if (i + line < n)
+				oss << "\n";
+			i += line;
+		}
+		return oss.str();
+	}
+
 	/*
 	** ============================================================================
 	** USERBAND: <FD4 NICK9 STATE4 >
@@ -133,17 +196,17 @@ namespace log {
 	{
 		std::ostringstream oss;
 
-		oss << "<";
-		oss << fmtFd4Local(fd, isBot);
-		oss << " ";
+		oss << "⟦";
+		oss << fdStyle() << fmtFd4Local(fd, isBot) << reset();
+		oss << " " << boldStyle();
 		oss << fmtNick9Local(nick);
-		oss << " ";
-		oss << stateStyle;
-		oss << fmtState4Local(state4);
 		oss << reset();
-		oss << " >";
+		oss << " ";
+		oss << stateStyle << fmtState4Local(state4) << reset();
+		oss << "⟧";
+		oss << reset();
 		return oss.str();
-	}
+}
 
 	/*
 	** ============================================================================
@@ -213,28 +276,14 @@ namespace log {
 
 		if (len < 0)
 			len = 0;
-		oss << "[";
+		oss << "⟨";
 		if (len < 10)
 			oss << "  " << len;
 		else if (len < 100)
 			oss << " " << len;
 		else
 			oss << len;
-		oss << "]";
-		return oss.str();
-	}
-
-	std::string fmtChunkLine(const std::string& timePfx, const std::string& userband, int len, const std::string& payload)
-	{
-		std::ostringstream oss;
-
-		oss << payloadStyle();
-		oss << timePfx;
-		oss << userband << " ";
-		oss << fmtLenTag(len) << " ";
-		oss << "||>";
-		oss << payload;
-		oss << reset();
+		oss << "b⟩";
 		return oss.str();
 	}
 }

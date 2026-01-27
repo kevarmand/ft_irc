@@ -37,7 +37,11 @@ void    Server::setSelect(fd_set & readFds, fd_set & writeFds) {
 		if (fd > fdMax)
 			fdMax = fd;
 	}
-	int err = ::select(fdMax + 1, &readFds, &writeFds, NULL, NULL); // bloque jusqu'à ce qu'un socket soit prêt. int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *timeout); check les ensembles de sockets à surveiller pour lecture, écriture, erreurs/événements exceptionnels, avec timeout comme durée max d'attente (infinie si NULL). nfds plus grand fd à surveiller +1. Retourne nombre de fds prêts
+
+	struct timeval tv;
+	tv.tv_sec = 15; 													// timeout optionnel : ici 5 secondes
+	tv.tv_usec = 0;
+	int err = ::select(fdMax + 1, &readFds, &writeFds, NULL, &tv); // bloque jusqu'à ce qu'un socket soit prêt. int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struct timeval *timeout); check les ensembles de sockets à surveiller pour lecture, écriture, erreurs/événements exceptionnels, avec timeout comme durée max d'attente (infinie si NULL). nfds plus grand fd à surveiller +1. Retourne nombre de fds prêts
 	if (err < 0) {
 		if (errno == EINTR)
 			return;

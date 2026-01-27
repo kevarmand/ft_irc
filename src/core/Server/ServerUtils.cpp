@@ -34,7 +34,7 @@ void Server::dropClient(Client &client, const std::string &reason) {
 		return;
 	if (client.isToDelete())
 		return;
-	log::clientRemoved(client, reason);
+	log::clientRemoved(reason);
 	broadcastQuitShared(client, reason);
 	client.markToDelete();
 }

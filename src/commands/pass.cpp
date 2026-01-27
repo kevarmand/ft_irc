@@ -26,6 +26,7 @@ e_cmd_status	Server::handlePass(Client &client, const std::vector<std::string> &
 	// mauvais password -> message + drop client
 	if (args[1] != _password) {
 		irc::errWrongPassword(client);
+		dropClient(client, "Wrong password");
 		return CMD_DROP_CLIENT;
 	}
 

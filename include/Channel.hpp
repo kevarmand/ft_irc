@@ -56,6 +56,8 @@ class Channel
 		bool						isGuest(const Client& user) const;
 
 		// ===== channel modes / flags =====
+		const std::string&			getPassword(void) const;
+
 		bool						getInviteOnly() const;
 		void						setInviteOnly();
 		void						removeInviteOnly();

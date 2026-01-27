@@ -26,6 +26,9 @@ class Server
 		Client			*findClientById(int64_t id);
 		Client const	*findClientById(int64_t id) const;
 
+		//log util
+		std::string	buildServerStatus(void) const;
+
 	private:
 		//on interdit la copie
 		Server(Server const & ref);

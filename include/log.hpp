@@ -5,6 +5,7 @@
 #include <string>
 
 class Client;
+class Server;
 
 namespace log {
 
@@ -13,7 +14,8 @@ namespace log {
 		LOG_TIME = 1 << 0,
 		LOG_HUMAN = 1 << 1,
 		LOG_NETWORK = 1 << 2,
-		LOG_INTERNAL = 1 << 3
+		LOG_INTERNAL = 1 << 3,
+		LOG_HEXDUMP = 1 << 4
 	};
 
 	enum BannerKind {
@@ -21,6 +23,12 @@ namespace log {
 		BANNER_RECV,
 		BANNER_PROCESS,
 		BANNER_SEND
+	};
+
+	enum OutClass {
+		OUT_PLAIN = 0,
+		OUT_RPL   = 1,
+		OUT_ERR   = 2
 	};
 
 	void init(int flags, bool colors);
@@ -40,14 +48,19 @@ namespace log {
 	const char* outTagStyle(void);
 	const char* payloadStyle(void);
 	const char* errTagStyle(void);
+	const char* rplTagStyle(void);
 	const char* grayStyle(void);
 	const char* stateNewStyle(void);
 	const char* stateAuthStyle(void);
 	const char* stateRegStyle(void);
 	const char* stateUnknownStyle(void);
+	const char* fdStyle(void);
 	const char* boldStyle(void);
 	const char* dimStyle(void);
 	const char* underlineStyle(void);
+
+	const char* chanStyle(void);
+	const char* modeStyle(void);
 
 	const char* bannerLoopStyle(void);
 	const char* bannerRecvStyle(void);
@@ -59,6 +72,7 @@ namespace log {
 	std::string visibleLine(const std::string& raw);
 	std::string visibleBuf(const char* buf, int len);
 
+	std::string userbandFromClient(const Client& c);
 	std::string fmtUserband(int fd, bool isBot, const std::string& nick, const char* state4, const char* stateStyle);
 	std::string fmtTimePrefix(bool enabled);
 	std::string fmtDashBanner(const std::string& title, size_t w);
@@ -66,7 +80,7 @@ namespace log {
 	std::string fmtBannerLine(const std::string& title, size_t w);
 	std::string fmtRuleLine(size_t w, char c);
 	std::string fmtLenTag(int len);
-	std::string fmtChunkLine(const std::string& timePrefix, const std::string& userband, int len, const std::string& payload);
+	std::string hexDump(const std::string& data, size_t maxBytes);
 
 	void bannerLine(BannerKind kind, const std::string& title);
 	void bannerLoop(void);
@@ -80,7 +94,7 @@ namespace log {
 	void sockOpen(int fd);
 	void sockClose(int fd, const std::string& reason);
 	void clientAccepted(const Client& client);
-	void clientRemoved(const Client& client, const std::string& reason);
+	void clientRemoved(const std::string& reason);
 
 	void recvChunk(const Client& client, const char* buf, int len);
 	void sendChunk(const Client& client, const char* buf, int len);
@@ -101,6 +115,8 @@ namespace log {
 
 	void in(const Client& client, const std::string& line);
 	void out(const Client& client, const std::string& line);
+
+	void	printServerStatus(const Server* serv);
 }
 
 #endif

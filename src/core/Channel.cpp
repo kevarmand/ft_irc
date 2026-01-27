@@ -231,6 +231,11 @@ bool Channel::isGuest(const Client& user) const {
 	return isGuestId(user.getClientId());
 }
 
+const std::string& Channel::getPassword(void) const {
+	return this->_password;
+}
+
+
 /*
 ** =========================
 **  Channel modes / flags

@@ -46,6 +46,10 @@ namespace log {
 	{
 		return g_enabled && (humanEnabled() || netEnabled() || internalEnabled());
 	}
+	static bool hexdumpEnabled(void)
+	{
+		return g_enabled && ((g_flags & LOG_HEXDUMP) != 0);
+	}
 
 	static bool processEnabled(void)
 	{
@@ -93,20 +97,19 @@ namespace log {
 			return stateRegStyle();
 		return stateUnknownStyle();
 	}
-
-	static std::string userbandFromClient(const Client& c)
+	
+	std::string userbandFromClient(const Client& c)
 	{
 		return fmtUserband(c.getSocket(), isBotClient(c), c.getNickname(),
 			state4FromClient(c), stateStyleFromClient(c));
 	}
-
 	/*
 	** ============================================================================
 	** OUT numeric classification (ERR tag on OUT lines)
 	** ============================================================================
 	*/
 
-	static bool isErrorNumericLine(const std::string& raw)
+	static OutClass classifyOutLine(const std::string& raw)
 	{
 		size_t i = 0;
 
@@ -119,18 +122,18 @@ namespace log {
 				++i;
 		}
 		if (i + 2 >= raw.size())
-			return false;
+			return log::OUT_PLAIN;
 		if (raw[i] < '0' || raw[i] > '9')
-			return false;
+			return log::OUT_PLAIN;
 		if (raw[i + 1] < '0' || raw[i + 1] > '9')
-			return false;
+			return log::OUT_PLAIN;
 		if (raw[i + 2] < '0' || raw[i + 2] > '9')
-			return false;
-		if (raw[i] == '4' || raw[i] == '5')
-			return true;
-		return false;
-	}
+			return log::OUT_PLAIN;
 
+		if (raw[i] == '4' || raw[i] == '5')
+			return log::OUT_ERR;
+		return log::OUT_RPL;
+	}
 	/*
 	** ============================================================================
 	** Public configuration API
@@ -286,14 +289,14 @@ namespace log {
 		printLine(oss.str());
 	}
 
-	void clientRemoved(const Client& client, const std::string& reason)
+	void clientRemoved(const std::string& reason)
 	{
 		std::ostringstream oss;
 
 		if (!netEnabled())
 			return;
 		oss << timePrefix();
-		oss << grayStyle() << "CLIENT disconnected " << userbandFromClient(client);
+		oss << grayStyle() << "CLIENT disconnected ";
 		if (!reason.empty())
 			oss << " reason=" << reason;
 		oss << "." << reset();
@@ -308,22 +311,48 @@ namespace log {
 
 	void recvChunk(const Client& client, const char* buf, int len)
 	{
+		std::ostringstream oss;
 		std::string payload;
 
 		if (!netEnabled())
 			return;
+
 		payload = visibleBuf(buf, len);
-		printLine(fmtChunkLine(timePrefix(), userbandFromClient(client), len, payload));
+
+		oss << payloadStyle();
+		oss << timePrefix();
+		oss << userbandFromClient(client) << " ";
+		oss << fmtLenTag(len) << "    ";
+		oss << "   <=        ||>";
+		oss << payload;
+		oss << reset();
+
+		printLine(oss.str());
+		if (hexdumpEnabled() && buf)
+			printLine(hexDump(std::string(buf, (size_t)len), (size_t)len));
 	}
 
 	void sendChunk(const Client& client, const char* buf, int len)
 	{
+		std::ostringstream oss;
 		std::string payload;
 
 		if (!netEnabled())
 			return;
+
 		payload = visibleBuf(buf, len);
-		printLine(fmtChunkLine(timePrefix(), userbandFromClient(client), len, payload));
+
+		oss << payloadStyle();
+		oss << timePrefix();
+		oss << userbandFromClient(client) << " ";
+		oss << fmtLenTag(len) << "    ";
+		oss << "   =>        ||>";
+		oss << payload;
+		oss << reset();
+
+		printLine(oss.str());
+		if (hexdumpEnabled() && buf)
+			printLine(hexDump(std::string(buf, (size_t)len), (size_t)len));
 	}
 
 	/*
@@ -494,26 +523,30 @@ namespace log {
 		if (!humanEnabled())
 			return;
 		oss << timePrefix();
-		oss << inTagStyle() << "=> IN" << reset() << " ";
 		oss << userbandFromClient(client) << " ";
-		oss << payloadStyle() << "||>" << visibleLine(line) << reset();
+		oss << inTagStyle() << "IN          <=" << reset();
+		oss << "        ||>" << visibleLine(line) << reset();
 		printLine(oss.str());
 	}
 
 	void out(const Client& client, const std::string& line)
 	{
 		std::ostringstream oss;
-		bool isErr;
+		log::OutClass cls;
 
 		if (!humanEnabled())
 			return;
-		isErr = isErrorNumericLine(line);
+		cls = classifyOutLine(line);
+
 		oss << timePrefix();
-		oss << outTagStyle() << "<= OUT" << reset();
-		if (isErr)
-			oss << " " << errTagStyle() << "ERR" << reset();
-		oss << " " << userbandFromClient(client) << " ";
-		oss << payloadStyle() << "||>" << visibleLine(line) << reset();
+		oss << userbandFromClient(client) << " ";
+		if (cls == log::OUT_PLAIN)
+			oss << outTagStyle() << "OUT (STD)   =>";
+		else if (cls == log::OUT_RPL)
+			oss << rplTagStyle() << "OUT (RPL)   =>";
+		else if (cls == log::OUT_ERR)
+			oss << errTagStyle() << "OUT (ERR)   =>";
+		oss << "        ||>" << reset() << visibleLine(line) << reset();
 		printLine(oss.str());
 	}
 }
