@@ -289,14 +289,14 @@ namespace log {
 		printLine(oss.str());
 	}
 
-	void clientRemoved(const std::string& reason)
+	void clientRemoved(const Client& client, const std::string& reason)
 	{
 		std::ostringstream oss;
 
 		if (!netEnabled())
 			return;
 		oss << timePrefix();
-		oss << grayStyle() << "CLIENT disconnected ";
+		oss << grayStyle() << "CLIENT" << userbandFromClient(client) << " disconnected ";
 		if (!reason.empty())
 			oss << " reason=" << reason;
 		oss << "." << reset();

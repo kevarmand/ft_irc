@@ -46,5 +46,4 @@ namespace log {
 
 	const char* chanStyle(void) { return ansiOrEmpty("\033[36m"); }
 	const char* modeStyle(void) { return ansiOrEmpty("\033[90m"); }
-
 }

@@ -94,7 +94,7 @@ namespace log {
 	void sockOpen(int fd);
 	void sockClose(int fd, const std::string& reason);
 	void clientAccepted(const Client& client);
-	void clientRemoved(const std::string& reason);
+	void clientRemoved(const Client& client, const std::string& reason);
 
 	void recvChunk(const Client& client, const char* buf, int len);
 	void sendChunk(const Client& client, const char* buf, int len);

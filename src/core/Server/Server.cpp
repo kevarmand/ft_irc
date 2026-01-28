@@ -111,10 +111,13 @@ void Server::removeClient(Client &client) {
 	}
 	for (std::vector<Client>::iterator it = _clients.begin(); it != _clients.end(); ++it) {
 		if (&(*it) == &client) {
-			if (fd >= 0)
+			if (fd >= 0){
 				::close(fd);
+			}
+			log::sockClose(fd, "client disconnected");
 			_clients.erase(it);
 			break;
 		}
 	}
+
 }

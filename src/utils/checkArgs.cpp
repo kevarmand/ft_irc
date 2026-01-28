@@ -1,57 +1,116 @@
-#include "checkArgs.hpp"
 #include "log.hpp"
 #include <cstdlib>
+#include <cerrno>
 #include <iostream>
-#include <sstream>
+#include <string>
 
-int	setPort(const std::string& portStr)
+static int setPort(const char *s)
 {
-	int port;
-	std::stringstream ss(portStr);
+	char *end;
+	long port;
 
-	ss >> port;
-	if (ss.fail() || !ss.eof())
+	if (!s || !*s)
+		return -1;
+	errno = 0;
+	port = std::strtol(s, &end, 10);
+	if (errno != 0 || end == s || *end != '\0')
 		return -1;
 	if (port < 1 || port > 65535)
 		return -1;
-	return port;
+	return (int)port;
 }
 
-static void	printUsage(const char *prog)
+static void printUsage(const char *prog)
 {
 	std::cerr << "Usage: " << prog << " <port> <password> [options]\n";
 	std::cerr << "Options:\n";
-	std::cerr << "  --no-color          Disable ANSI colors\n";
-	std::cerr << "  --time              Show timestamps\n";
-	std::cerr << "  --logs              Enable human logs (=> IN / <= OUT)\n";
-	std::cerr << "  --logs=full         Enable human + network + internal logs\n";
-	std::cerr << "  --human             Enable human logs (=> IN / <= OUT)\n";
-	std::cerr << "  --network           Enable network logs (SEND/RECV chunks)\n";
-	std::cerr << "  --internal          Enable internal event logs (JOIN/PART/etc)\n";
+	std::cerr << "  --logs=default|full|debug   Preset log mode (default if omitted)\n";
+	std::cerr << "  +<tihnx> / -<tihnx>         Add/remove flags (t=time i=internal h=human n=network x=hexdump)\n";
+	std::cerr << "  --no-color                  Disable ANSI colors\n";
+	std::cerr << "Examples:\n";
+	std::cerr << "  " << prog << " 6667 pass\n";
+	std::cerr << "  " << prog << " 6667 pass --logs=full -n\n";
+	std::cerr << "  " << prog << " 6667 pass --logs=debug -x\n";
 }
 
-static bool	isOption(const std::string& opt, const char* a)
+static bool applyPreset(const std::string& opt, int& flags)
 {
-	return opt == a;
+	if (opt == "--logs=default") {
+		flags = (log::LOG_TIME | log::LOG_INTERNAL);
+		return true;
+	}
+	if (opt == "--logs=full") {
+		flags = (log::LOG_TIME | log::LOG_INTERNAL | log::LOG_HUMAN | log::LOG_NETWORK);
+		return true;
+	}
+	if (opt == "--logs=debug") {
+		flags = (log::LOG_TIME | log::LOG_INTERNAL | log::LOG_HUMAN | log::LOG_NETWORK | log::LOG_HEXDUMP);
+		return true;
+	}
+	return false;
 }
 
-bool	check_args(int argc, char **argv, std::string& password, int *port)
+static bool applyFlagLetter(int& flags, bool enable, char c)
+{
+	int bit;
+
+	bit = 0;
+	if (c == 't')
+		bit = log::LOG_TIME;
+	else if (c == 'i')
+		bit = log::LOG_INTERNAL;
+	else if (c == 'h')
+		bit = log::LOG_HUMAN;
+	else if (c == 'n')
+		bit = log::LOG_NETWORK;
+	else if (c == 'x')
+		bit = log::LOG_HEXDUMP;
+	else
+		return false;
+
+	if (enable)
+		flags |= bit;
+	else
+		flags &= ~bit;
+	return true;
+}
+
+static bool applyPlusMinus(const std::string& opt, int& flags)
+{
+	bool enable;
+	size_t i;
+
+	if (opt.size() < 2)
+		return false;
+	if (opt[0] != '+' && opt[0] != '-')
+		return false;
+
+	enable = (opt[0] == '+');
+	i = 1;
+	while (i < opt.size()) {
+		if (!applyFlagLetter(flags, enable, opt[i]))
+			return false;
+		++i;
+	}
+	return true;
+}
+
+bool check_args(int argc, char **argv, std::string& password, int *port)
 {
 	bool enableColors;
 	int flags;
 	int p;
+	int i;
 
 	if (!port)
 		return false;
-	if (argc < 3)
-	{
+	if (argc < 3) {
 		printUsage(argv[0]);
 		return false;
 	}
 
 	p = setPort(argv[1]);
-	if (p < 0)
-	{
+	if (p < 0) {
 		std::cerr << "Invalid port: " << argv[1] << std::endl;
 		printUsage(argv[0]);
 		return false;
@@ -61,35 +120,44 @@ bool	check_args(int argc, char **argv, std::string& password, int *port)
 	password = argv[2];
 
 	enableColors = true;
-	flags = log::LOG_NONE;
+	flags = (log::LOG_TIME | log::LOG_INTERNAL);
 
-	for (int i = 3; i < argc; ++i)
-	{
+	i = 3;
+	while (i < argc) {
 		const std::string opt(argv[i]);
 
-		if (isOption(opt, "--no-color"))
+		if (opt == "--no-color")
 			enableColors = false;
-		else if (isOption(opt, "--time"))
-			flags |= log::LOG_TIME;
-		else if (isOption(opt, "--logs"))
-			flags |= log::LOG_HUMAN;
-		else if (isOption(opt, "--logs=full"))
-			flags |= (log::LOG_HUMAN | log::LOG_NETWORK | log::LOG_INTERNAL | log::LOG_TIME | log::LOG_HEXDUMP);
-		else if (isOption(opt, "--human") || isOption(opt, "-h"))
-			flags |= log::LOG_HUMAN;
-		else if (isOption(opt, "--network"))
-			flags |= log::LOG_NETWORK;
-		else if (isOption(opt, "--internal"))
-			flags |= log::LOG_INTERNAL;
-		else
-		{
+		else if (applyPreset(opt, flags)) {
+		} else if (applyPlusMinus(opt, flags)) {
+		} else {
 			std::cerr << "Unknown option: " << opt << std::endl;
 			printUsage(argv[0]);
 			return false;
 		}
+		++i;
 	}
 
 	log::init(flags, enableColors);
 	log::setEnabled(true);
+
+	std::cout << "[server] start: logs=(";
+
+	if (flags & log::LOG_TIME)
+		std::cout << "time ";
+	if (flags & log::LOG_INTERNAL)
+		std::cout << "internal ";
+	if (flags & log::LOG_HUMAN)
+		std::cout << "human ";
+	if (flags & log::LOG_NETWORK)
+		std::cout << "network ";
+	if (flags & log::LOG_HEXDUMP)
+		std::cout << "hexdump ";
+
+	if (flags == 0)
+		std::cout << "none ";
+
+	std::cout << ") colors=" << (enableColors ? "on" : "off") << std::endl;
+
 	return true;
 }

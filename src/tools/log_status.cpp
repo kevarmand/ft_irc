@@ -1,4 +1,3 @@
-// ===== FILE: src/tools/log_status.cpp =====
 #define UTF8_VLINE     "\xE2\x94\x82"  // │
 #define UTF8_HLINE     "\xE2\x94\x80"  // ─
 #define UTF8_CORNER_L  "\xE2\x94\x8C"  // ┌
@@ -22,6 +21,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
+
 namespace log {
 
 	static bool refreshEnabled(void)
@@ -42,13 +42,112 @@ namespace log {
 			return;
 
 		now = ::time(NULL);
-		if (last != 0 && (now - last) < 30)
+		if (last != 0 && (now - last) < 5)
 			return;
 		last = now;
 
 		std::cout << serv->buildServerStatus();
 	}
 
+}
+
+/*
+** ============================================================================
+** buffer line helper
+** ============================================================================
+*/
+
+struct s_bufferLine {
+	std::string line;
+	size_t lineWidth;
+	size_t index;
+};
+
+static void beginLine(s_bufferLine& line)
+{
+	line.line.clear();
+	line.line += UTF8_VLINE;
+	line.index = 1;
+}
+
+static void addTextTrunc(s_bufferLine& line, const std::string& text, size_t textWidth)
+{
+	size_t maxWrite;
+
+	if (line.lineWidth < 2)
+		return;
+	if (line.index >= line.lineWidth - 1)
+		return;
+
+	maxWrite = (line.lineWidth - 1) - line.index;
+	if (textWidth > maxWrite)
+		textWidth = maxWrite;
+	if (textWidth == 0)
+		return;
+
+	line.line += text;
+	line.index += textWidth;
+}
+
+static void flushLine(std::ostringstream& oss, s_bufferLine& line)
+{
+	size_t target;
+	size_t pad;
+
+	if (line.lineWidth < 2)
+		return;
+
+	target = line.lineWidth - 1;
+	if (line.index > target)
+		line.index = target;
+
+	pad = target - line.index;
+	oss << line.line;
+	if (pad > 0)
+		oss << std::string(pad, ' ');
+	oss << log::reset() << UTF8_VLINE << "\n";
+}
+
+static void addListItem(std::ostringstream& oss, s_bufferLine& line,
+	const std::string& item, size_t itemWidth)
+{
+	size_t need;
+
+	need = itemWidth + 2;
+	if (line.index + need > line.lineWidth - 1) {
+		flushLine(oss, line);
+		beginLine(line);
+	}
+	if (line.index + need > line.lineWidth - 1)
+		itemWidth = (line.lineWidth - 1) - line.index - 2;
+	if (itemWidth > 0) {
+		line.line += item;
+		line.index += itemWidth;
+	}
+	if (line.index + 2 <= line.lineWidth - 1) {
+		line.line += ", ";
+		line.index += 2;
+	}
+}
+
+static void writeTextLine(std::ostringstream& oss, s_bufferLine& line,
+	const std::string& text, size_t textWidth)
+{
+	beginLine(line);
+	addTextTrunc(line, text, textWidth);
+	flushLine(oss, line);
+}
+
+static void writeSectionLabel(std::ostringstream& oss, s_bufferLine& line,
+	const std::string& label)
+{
+	const std::string text = std::string(log::boldStyle())
+		+ std::string(log::underlineStyle())
+		+ std::string(log::fdStyle())
+		+ label
+		+ log::reset();
+
+	writeTextLine(oss, line, text, label.size());
 }
 
 /*
@@ -79,112 +178,49 @@ static size_t getTermInnerWidthLocal(size_t fallbackInner)
 
 /*
 ** ============================================================================
-** Visible length (ANSI-safe)
+** draw line 
 ** ============================================================================
 */
 
-static size_t visibleLenLocal(const std::string& s)
-{
-	size_t i = 0;
-	size_t n = 0;
-
-	while (i < s.size()) {
-		if (s[i] == '\033' && (i + 1) < s.size() && s[i + 1] == '[') {
-			i += 2;
-			while (i < s.size() && s[i] != 'm')
-				++i;
-			if (i < s.size())
-				++i;
-			continue;
-		}
-		++n;
-		++i;
-	}
-	return n;
-}
-
-static std::string trimVisibleLocal(const std::string& s, size_t w)
-{
-	std::string out;
-	size_t i = 0;
-	size_t n = 0;
-
-	while (i < s.size() && n < w) {
-		if (s[i] == '\033' && (i + 1) < s.size() && s[i + 1] == '[') {
-			size_t start = i;
-
-			i += 2;
-			while (i < s.size() && s[i] != 'm')
-				++i;
-			if (i < s.size())
-				++i;
-			out.append(s.substr(start, i - start));
-			continue;
-		}
-		out.push_back(s[i]);
-		++n;
-		++i;
-	}
-	return out;
-}
-
-/*
-** ============================================================================
-** Box primitives
-** ============================================================================
-*/
-
-static std::string repeatUtf8Local(const char* s, size_t n)
+static std::string utf8Repeat(const char* s, size_t count)
 {
 	std::string out;
 
-	while (n > 0) {
+	while (count > 0) {
 		out += s;
-		--n;
+		--count;
 	}
 	return out;
 }
 
-static void boxSepLocal(std::ostringstream& oss, size_t w)
+static void drawTopLine(std::ostringstream& oss, size_t lineWidth)
 {
-	oss << UTF8_LJUNC << repeatUtf8Local(UTF8_HLINE, w) << UTF8_RJUNC << "\n";
+	size_t inner;
+
+	if (lineWidth < 2)
+		return;
+	inner = lineWidth - 2;
+	oss << UTF8_CORNER_L << utf8Repeat(UTF8_HLINE, inner) << UTF8_CORNER_R << "\n";
 }
 
-static std::string padRightVisibleLocal(const std::string& s, size_t w)
+static void drawSeparatorLine(std::ostringstream& oss, size_t lineWidth)
 {
-	size_t n = visibleLenLocal(s);
+	size_t inner;
 
-	if (n >= w)
-		return trimVisibleLocal(s, w);
-	return s + std::string(w - n, ' ');
+	if (lineWidth < 2)
+		return;
+	inner = lineWidth - 2;
+	oss << UTF8_LJUNC << utf8Repeat(UTF8_HLINE, inner) << UTF8_RJUNC << "\n";
 }
 
-static std::string centerVisibleLocal(const std::string& s, size_t w)
+static void drawBottomLine(std::ostringstream& oss, size_t lineWidth)
 {
-	size_t n = visibleLenLocal(s);
-	size_t left;
-	size_t right;
+	size_t inner;
 
-	if (n >= w)
-		return trimVisibleLocal(s, w);
-	left = (w - n) / 2;
-	right = (w - n) - left;
-	return std::string(left, ' ') + s + std::string(right, ' ');
-}
-
-static void boxTopLocal(std::ostringstream& oss, size_t w)
-{
-	oss << UTF8_CORNER_L << repeatUtf8Local(UTF8_HLINE, w) << UTF8_CORNER_R << "\n";
-}
-
-static void boxRowLocal(std::ostringstream& oss, size_t w, const std::string& cell)
-{
-	oss << UTF8_VLINE << padRightVisibleLocal(cell, w) << UTF8_VLINE << "\n";
-}
-
-static void boxBottomLocal(std::ostringstream& oss, size_t w)
-{
-	oss << UTF8_CORNER_BL << repeatUtf8Local(UTF8_HLINE, w) << UTF8_CORNER_BR << "\n";
+	if (lineWidth < 2)
+		return;
+	inner = lineWidth - 2;
+	oss << UTF8_CORNER_BL << utf8Repeat(UTF8_HLINE, inner) << UTF8_CORNER_BR << "\n";
 }
 
 /*
@@ -193,14 +229,14 @@ static void boxBottomLocal(std::ostringstream& oss, size_t w)
 ** ============================================================================
 */
 
-static std::string nickOrStarLocal(const Client& c)
+static std::string nickOrStar(const Client& c)
 {
 	if (c.getNickname().empty())
 		return "*";
 	return c.getNickname();
 }
 
-static std::string channelModesLocal(const Channel& chan)
+static std::string channelModes(const Channel& chan)
 {
 	std::ostringstream oss;
 	bool any = false;
@@ -230,150 +266,173 @@ static std::string channelModesLocal(const Channel& chan)
 		oss << " " << chan.getLimit();
 	return oss.str();
 }
-
-static void appendNamesCommaLocal(std::ostringstream& line, const std::vector<std::string>& names)
-{
-	size_t i = 0;
-
-	while (i < names.size()) {
-		if (i > 0)
-			line << ", ";
-		line << names[i];
-		++i;
-	}
-}
-
-static void rowSectionLocal(std::ostringstream& oss, size_t w, const std::string& title)
-{
-	boxRowLocal(oss, w, std::string(log::boldStyle()) + std::string(log::fdStyle()) + title + log::reset());
-}
-
-/*
-** ============================================================================
-** Server status (render)
-** ============================================================================
-*/
-
 std::string Server::buildServerStatus(void) const
 {
 	std::ostringstream oss;
-	const size_t fallbackInner = 86;
-	const size_t w = getTermInnerWidthLocal(fallbackInner);
-	size_t i;
-	size_t unnamed;
+	struct s_bufferLine line;
 
-	boxTopLocal(oss, w);
+	line.lineWidth = getTermInnerWidthLocal(86) + 2;
+
+	drawTopLine(oss, line.lineWidth);
+
+	// TITRE
+	beginLine(line);
 	{
-		std::string title = std::string(log::boldStyle()) + log::serverName() + log::reset();
+		std::string title = "SERVER STATUS :" + log::serverName();
+		size_t innerWidth = line.lineWidth - 2;
+		size_t titleWidth = title.size();
+		size_t nbSpace = 0;
 
-		boxRowLocal(oss, w, centerVisibleLocal(title, w));
-		boxSepLocal(oss, w);
+		if (innerWidth > titleWidth)
+			nbSpace = (innerWidth - titleWidth) / 2;
+
+		addTextTrunc(line,
+			std::string(nbSpace, ' ') + 
+			std::string(log::boldStyle()) + std::string(log::underlineStyle()) +
+			std::string(log::fdStyle()) +
+			title + log::reset(),
+			titleWidth + nbSpace);
+		flushLine(oss, line);
 	}
 
-	rowSectionLocal(oss, w, "CLIENTS");
+	// CLIENTS
+	drawSeparatorLine(oss, line.lineWidth);
+	std::ostringstream label;
+	label << "CLIENTS (" << _clients.size() << ")";
+	writeSectionLabel(oss, line, label.str());
 
-	i = 0;
-	unnamed = 0;
+	size_t i = 0;
+	size_t unnamed = 0;
 	while (i < _clients.size()) {
 		const Client& c = _clients[i];
-		std::string line;
+		std::string text;
 
 		if (c.getNickname().empty())
 			++unnamed;
-
-		line = "  ";
-		line += log::userbandFromClient(c);
-		boxRowLocal(oss, w, line);
+		text = "  ";
+		text += log::userbandFromClient(c);
+		writeTextLine(oss, line, text, 23);
 		++i;
 	}
 
 	if (unnamed > 0) {
 		std::ostringstream tmp;
+		std::string msg;
 
-		tmp << log::grayStyle() << "  " << unnamed << " unnamed clients" << log::reset();
-		boxRowLocal(oss, w, tmp.str());
+		tmp << "  " << unnamed << " unnamed clients";
+		msg = std::string(log::grayStyle()) + tmp.str() + log::reset();
+		writeTextLine(oss, line, msg, tmp.str().size());
 	}
 
-	boxSepLocal(oss, w);
-	rowSectionLocal(oss, w, "CHANNELS");
+	// CHANNELS
+	drawSeparatorLine(oss, line.lineWidth);
+	label.str("");
+	label << "CHANNELS (" << _channels.size() << ")";
+	writeSectionLabel(oss, line, label.str());
 
-	i = 0;
-	while (i < _channels.size()) {
-		const Channel& chan = _channels[i];
+	size_t ci = 0;
+	while (ci < _channels.size()) {
+		const Channel& chan = _channels[ci];
 		const std::vector<int64_t>& memberIds = chan.getMemberIds();
 		const std::vector<int64_t>& guestIds = chan.getGuestIds();
 		std::string modes;
-		std::vector<std::string> members;
-		size_t j;
 
+		// channel name
 		{
-			std::ostringstream line;
+			std::ostringstream text;
+			size_t count = memberIds.size();
 
-			line << "  " << log::chanStyle() << chan.getName() << log::reset();
-			boxRowLocal(oss, w, line.str());
+			text << "  " << chan.getName() << " (" << count << ")";
+			count = text.str().size();
+
+			writeTextLine(oss, line, std::string(log::chanStyle()) + text.str() + log::reset(),
+				count);
 		}
 
-		modes = channelModesLocal(chan);
+		// modes
+		modes = channelModes(chan);
 		if (!modes.empty()) {
-			std::ostringstream line;
+			std::string text;
 
-			line << "    " << log::modeStyle() << "[" << modes << "]" << log::reset();
-			boxRowLocal(oss, w, line.str());
+			text = "    ";
+			text += std::string(log::modeStyle()) + "[" + modes + "]" + log::reset();
+			writeTextLine(oss, line, text, 4 + 2 + modes.size());
 		}
 
-		members.clear();
-		j = 0;
-		while (j < memberIds.size()) {
-			const Client* u = this->findClientById(memberIds[j]);
+		// members (use addListItem)
+		if (!memberIds.empty()) {
+			size_t j = 0;
 
-			if (u) {
-				std::ostringstream name;
+			beginLine(line);
+			addTextTrunc(line, "    ", 4);
+			while (j < memberIds.size()) {
+				const Client* u = this->findClientById(memberIds[j]);
+				std::string nick;
+				std::string decorated;
+				size_t nickWidth;
 
+				if (!u) {
+					++j;
+					continue;
+				}
+
+				nick = nickOrStar(*u);
+				nickWidth = nick.size();
+
+				decorated.clear();
 				if (chan.isOperatorId(memberIds[j]))
-					name << log::underlineStyle();
-				name << nickOrStarLocal(*u) << log::reset();
-				members.push_back(name.str());
-			}
-			++j;
-		}
+					decorated += log::underlineStyle();
+				decorated += nick;
+				decorated += log::reset();
 
-		if (!members.empty()) {
-			std::ostringstream line;
-
-			line << "    ";
-			appendNamesCommaLocal(line, members);
-			boxRowLocal(oss, w, line.str());
-		}
-
-		if (!guestIds.empty()) {
-			std::vector<std::string> invitedNames;
-
-			invitedNames.clear();
-			j = 0;
-			while (j < guestIds.size()) {
-				const Client* u = this->findClientById(guestIds[j]);
-
-				if (u)
-					invitedNames.push_back(nickOrStarLocal(*u));
+				addListItem(oss, line, decorated, nickWidth);
 				++j;
 			}
+			flushLine(oss, line);
+		}
 
-			if (!invitedNames.empty()) {
-				std::ostringstream line;
+		// invited (keep manual wrap to preserve "invited:" prefix)
+		if (!guestIds.empty()) {
+			size_t j = 0;
+			bool any = false;
 
-				line << "    " << log::grayStyle() << "invited: ";
-				appendNamesCommaLocal(line, invitedNames);
-				line << log::reset();
-				boxRowLocal(oss, w, line.str());
+			beginLine(line);
+			addTextTrunc(line, std::string(log::grayStyle()) + "    invited: ", 13);
+			while (j < guestIds.size()) {
+				const Client* u = this->findClientById(guestIds[j]);
+				std::string nick;
+				size_t nickWidth;
+
+				if (!u) {
+					++j;
+					continue;
+				}
+				any = true;
+
+				nick = nickOrStar(*u);
+				nickWidth = nick.size();
+
+				if (line.index + nickWidth + 2 > line.lineWidth - 1) {
+					flushLine(oss, line);
+					beginLine(line);
+					addTextTrunc(line, std::string(log::grayStyle()) + "    invited: ", 13);
+				}
+				addTextTrunc(line, nick, nickWidth);
+				addTextTrunc(line, ", ", 2);
+				++j;
+			}
+			if (any) {
+				addTextTrunc(line, log::reset(), 0);
+				flushLine(oss, line);
 			}
 		}
 
-		if ((i + 1) < _channels.size())
-			boxRowLocal(oss, w, "");
-		++i;
+		if (ci + 1 < _channels.size())
+			writeTextLine(oss, line, "", 0);
+		++ci;
 	}
 
-	boxBottomLocal(oss, w);
+	drawBottomLine(oss, line.lineWidth);
 	oss << "\n";
 	return oss.str();
 }

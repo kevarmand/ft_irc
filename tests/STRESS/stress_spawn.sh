@@ -16,7 +16,7 @@ NC_BIN="nc"
 NC_ARGS="-C"
 
 HOLD=5
-STEP_DELAY=0.001
+STEP_DELAY=0.03
 
 spawn_one() {
 	local name="$1"
@@ -24,6 +24,7 @@ spawn_one() {
 		echo "PASS $PASS"
 		echo "NICK $name"
 		echo "USER $name 0 * :$name"
+		echo "JOIN #public"
 		sleep "$HOLD"
 	) | $NC_BIN $NC_ARGS "$HOST" "$PORT" >/dev/null 2>&1 &
 }
