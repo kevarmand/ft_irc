@@ -66,9 +66,19 @@ void Server::run() {
 
 	//bloque un fd pour le cas accept
 	_fdIdle = ::socket(AF_INET, SOCK_STREAM, 0);
-	if (_fdIdle < 0)
+	if (_fdIdle < 0 || _fdIdle >= FD_SETSIZE)
 		throw std::runtime_error("failed to create idle fd socket");
 	while (!stopRequested()) {
+		if (_fdIdle == -1) {
+			_fdIdle = ::socket(AF_INET, SOCK_STREAM, 0);
+			if (_fdIdle >= FD_SETSIZE) {
+				::close(_fdIdle);
+				_fdIdle = -1;
+			}
+			if (_fdIdle < 0)
+				_fdIdle = -1;
+		}
+		sleep(1); //évite boucle trop rapide en cas de pble
 		setSelect(readFds, writeFds);
 		log::printServerStatus(this);
 		if (!stopRequested())

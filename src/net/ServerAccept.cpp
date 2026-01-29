@@ -11,38 +11,66 @@
 #include <stdexcept>
 #include <iostream>
 
-void Server::setNewClient(fd_set &readFds) {
+bool	stopRequested();
+#define MAX_PENDING_CONNECTIONS 42
+
+void Server::setNewClient(fd_set &readFds)
+{
 	if (!FD_ISSET(_listenSocket, &readFds))
 		return;
 
-	sockaddr_in clientAddress;
-	socklen_t addrLen = sizeof(clientAddress);
-	int clientSocket = ::accept(_listenSocket, (sockaddr*)&clientAddress, &addrLen);
-	if (clientSocket < 0) {
-		if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)
-			return;
-		if (errno == EMFILE || errno == ENFILE) {
-			//log::sockClose(_listenSocket, "accept() failed: too many open files");
-			//fermer notre _fdIdle pour accepter la connexion et la fermer directement
-			::close(_fdIdle);
-			_fdIdle = -1;			
-			clientSocket = ::accept(_listenSocket, (sockaddr*)&clientAddress, &addrLen);
-			if (clientSocket >= 0) {
-				::close(clientSocket);
+	for (int i = 0; i < MAX_PENDING_CONNECTIONS; ++i) {
+		sockaddr_in clientAddress;
+		socklen_t addrLen = sizeof(clientAddress);
+		int clientSocket = ::accept(_listenSocket, (sockaddr *)&clientAddress, &addrLen);
+
+		if (clientSocket < 0) {
+			if (errno == EINTR) {
+				if (stopRequested())
+					return;
+				continue;
 			}
-			//rouvrir un fd bloqué pour ne pas saturer le serveur
-			_fdIdle = ::socket(AF_INET, SOCK_STREAM, 0);
-			if (_fdIdle < 0)
-				throw std::runtime_error("failed to recreate idle fd socket");
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return;
+			if (errno == EMFILE || errno == ENFILE) {
+				//peut etre log d une faonc ou d une autre le idle trick : interessant niveau evaluation 
+				if (_fdIdle >= 0) {//legalite serAIdans un cas extrmeent bizard on a fermer stdin puis reouvert....
+					log::sockClose(_fdIdle, "free idle fd (fd limit reached)");
+					::close(_fdIdle);
+					_fdIdle = -1;
+				}
+				clientSocket = ::accept(_listenSocket, (sockaddr *)&clientAddress, &addrLen);
+				if (clientSocket >= 0)
+				{
+					::close(clientSocket);
+					log::sockClose(clientSocket, "drain pending connection (fd limit reached)");
+				}
+				_fdIdle = ::socket(AF_INET, SOCK_STREAM, 0);
+				log::sockClose(_fdIdle, "drain attempt failed (fd limit reached)");
+				if (_fdIdle < 0) {
+					_fdIdle = -1;
+					return;
+				}
+				if (_fdIdle >= FD_SETSIZE) {
+					::close(_fdIdle);
+					_fdIdle = -1;
+					return;
+				}
+				continue;
+			}
+			log::sockClose(_listenSocket, "accept() failed");
 			return;
 		}
-		log::sockClose(_listenSocket, "accept() failed");
-		return;
+		if (clientSocket >= FD_SETSIZE) {
+			::close(clientSocket);
+			//log un truc 
+			continue;
+		}
+		if (setNonBlocking(clientSocket) < 0) {
+			::close(clientSocket);
+			continue;
+		}
+		addClient(clientSocket);
+		log::clientAccepted(_clients.back());
 	}
-	if (setNonBlocking(clientSocket) < 0) {
-		::close(clientSocket);
-		return;
-	}
-	addClient(clientSocket);
-	log::clientAccepted(_clients.back());
 }
