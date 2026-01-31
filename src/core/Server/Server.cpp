@@ -9,7 +9,7 @@ Server::Server(int port, const std::string &password) :
 	_port(port), 
 	_password(password),
 	_listenSocket(-1),
-	_nextClientId(1)
+	_nextClientId(0)
 {
 	// 1) Création du socket
 	_listenSocket = setSocket();
@@ -78,7 +78,7 @@ void Server::run() {
 			if (_fdIdle < 0)
 				_fdIdle = -1;
 		}
-		sleep(1); //évite boucle trop rapide en cas de pble
+		//sleep(1); //évite boucle trop rapide en cas de pble
 		setSelect(readFds, writeFds);
 		log::printServerStatus(this);
 		if (!stopRequested())
@@ -86,9 +86,9 @@ void Server::run() {
 		if (!stopRequested())
 			recvReadyClients(readFds);
 		if (!stopRequested())
-			_bot.tick();
-		if (!stopRequested())
 			processClientsCommands();
+		if (!stopRequested())
+			_bot.tick();
 		if (!stopRequested())
 			sendReadyClients(writeFds);
 		if (!stopRequested())

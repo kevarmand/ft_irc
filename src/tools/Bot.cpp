@@ -142,7 +142,7 @@ static bool containsCaseInsensitive(const std::string& haystack, const std::stri
 		{
 			unsigned char a = (unsigned char)haystack[i + j];
 			unsigned char b = (unsigned char)needle[j];
-			if ((char)std::tolower(a) != (char)std::tolower(b))
+			if (std::tolower(a) != std::tolower(b))
 				break;
 			++j;
 		}

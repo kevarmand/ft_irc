@@ -22,7 +22,7 @@ void Server::sendReadyClients(fd_set &writeFds) {
 			continue;
 		if (!FD_ISSET(fd, &writeFds))
 			continue;
-		const std::string chunk = client.peekOut(512); // ou 1024, comme tu veux
+		const std::string chunk = client.peekOut(512);
 		if (chunk.empty())
 			continue;
 		const ssize_t sent = ::send(fd, chunk.c_str(), chunk.size(), 0);

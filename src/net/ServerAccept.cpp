@@ -33,7 +33,7 @@ void Server::setNewClient(fd_set &readFds)
 			if (errno == EAGAIN || errno == EWOULDBLOCK)
 				return;
 			if (errno == EMFILE || errno == ENFILE) {
-				//peut etre log d une faonc ou d une autre le idle trick : interessant niveau evaluation 
+				//peut etre log d une facon ou d une autre le idle trick : interessant niveau evaluation 
 				if (_fdIdle >= 0) {//legalite serAIdans un cas extrmeent bizard on a fermer stdin puis reouvert....
 					log::sockClose(_fdIdle, "free idle fd (fd limit reached)");
 					::close(_fdIdle);
@@ -56,14 +56,14 @@ void Server::setNewClient(fd_set &readFds)
 					_fdIdle = -1;
 					return;
 				}
-				continue;
+				return;
 			}
 			log::sockClose(_listenSocket, "accept() failed");
 			return;
 		}
 		if (clientSocket >= FD_SETSIZE) {
 			::close(clientSocket);
-			//log un truc 
+			log::sockClose(clientSocket, "client socket fd too large");
 			continue;
 		}
 		if (setNonBlocking(clientSocket) < 0) {
